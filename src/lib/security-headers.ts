@@ -28,7 +28,7 @@ export function createContentSecurityPolicy({
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self' data:",
-    "connect-src 'self' https://cdnjs.cloudflare.com https://formsubmit.co",
+    "connect-src 'self' https://cdnjs.cloudflare.com https://formsubmit.co https://*.amazonaws.com https://*.windows.net",
     "worker-src 'self' blob: https://cdnjs.cloudflare.com",
     "media-src 'self' blob: data:",
     "object-src 'none'",

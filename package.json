@@ -26,7 +26,8 @@
     "pdfjs-dist": "^4.10.38",
     "qr-code-styling": "^1.9.2",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

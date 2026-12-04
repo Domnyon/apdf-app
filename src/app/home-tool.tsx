@@ -21,6 +21,8 @@ import {
   Image as ImageIcon,
   ImageDown,
   FileText,
+  Presentation,
+  FileSpreadsheet,
 } from "lucide-react";
 
 const tools = [
@@ -38,6 +40,8 @@ const tools = [
   { title: "صانع فواتير إلكترونية", desc: "إنشاء وتخصيص فواتير ضريبية A4 معتمدة مع الشعار والختم وحساب الضريبة وحفظ محلي آمن", href: "/invoice-generator", icon: ReceiptText, color: "from-emerald-500 to-teal-600", badge: "احترافي" },
   { title: "محول ومحرر الصور", desc: "تحويل صيغ الصور وتغيير المقاسات وضغطها بأعلى جودة وبشكل فوري داخل المتصفح", href: "/image-converter", icon: ImageIcon, color: "from-sky-500 to-cyan-600", badge: "سريع" },
   { title: "ضغط وتصغير الصور", desc: "ضغط مجموعة صور إلى الحجم المطلوب مع التحكم بالجودة والأبعاد", href: "/image-tools", icon: ImageDown, color: "from-fuchsia-500 to-violet-600", badge: "جديد" },
+  { title: "تحويل PowerPoint إلى PDF", desc: "تحويل PPT وPPTX مع تحديد الشرائح وجودة التصدير", href: "/ppt-to-pdf", icon: Presentation, color: "from-orange-500 to-rose-600", badge: "جديد" },
+  { title: "تحويل Excel إلى PDF", desc: "تحويل XLSX وXLS وCSV مع إعدادات الطباعة", href: "/excel-to-pdf", icon: FileSpreadsheet, color: "from-emerald-500 to-green-600", badge: "جديد" },
 ];
 
 export default function HomeTool() {

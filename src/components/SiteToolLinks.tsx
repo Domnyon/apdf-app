@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Image as ImageIcon, QrCode, ReceiptText, Sparkles } from "lucide-react";
+import { FileSpreadsheet, Image as ImageIcon, Presentation, QrCode, ReceiptText, Sparkles } from "lucide-react";
 
 const tools = [
   {
@@ -28,6 +28,22 @@ const tools = [
     Icon: QrCode,
     colors:
       "border-violet-500/20 bg-violet-500/10 text-violet-300 group-hover:border-violet-400/50 group-hover:bg-violet-500/20 group-hover:text-violet-200",
+  },
+  {
+    href: "/ppt-to-pdf",
+    label: "PowerPoint إلى PDF",
+    description: "تحويل العروض التقديمية",
+    Icon: Presentation,
+    colors:
+      "border-orange-500/20 bg-orange-500/10 text-orange-300 group-hover:border-orange-400/50 group-hover:bg-orange-500/20 group-hover:text-orange-200",
+  },
+  {
+    href: "/excel-to-pdf",
+    label: "Excel إلى PDF",
+    description: "تحويل الجداول وملفات CSV",
+    Icon: FileSpreadsheet,
+    colors:
+      "border-green-500/20 bg-green-500/10 text-green-300 group-hover:border-green-400/50 group-hover:bg-green-500/20 group-hover:text-green-200",
   },
 ];
 
@@ -55,7 +71,7 @@ export default function SiteToolLinks() {
           </span>
         </Link>
 
-        <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2">
           {tools.map(({ href, label, description, Icon, colors }) => (
             <Link
               key={href}

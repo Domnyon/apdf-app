@@ -28,6 +28,16 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import {
+  deleteAllSavedMarks,
+  deleteSavedMark,
+  listSavedMarks,
+  MAX_SAVED_MARK_BYTES,
+  saveSavedMark,
+  savedMarkBlobToDataUrl,
+  type SavedMark,
+  type SavedMarkKind,
+} from "./saved-marks";
 
 interface CanvasItem {
   id: string;
@@ -139,6 +149,9 @@ async function normalizeImageFileToPng(file: File): Promise<string> {
   const width = image.naturalWidth || image.width;
   const height = image.naturalHeight || image.height;
   if (width === 0 || height === 0) throw new Error("The selected image has invalid dimensions.");
+  if (width > 6000 || height > 6000 || width * height > 24000000) {
+    throw new Error("The selected image is too large to process safely.");
+  }
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -221,6 +234,12 @@ export default function EditorTool() {
   const [processing, setProcessing] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedMarks, setSavedMarks] = useState<SavedMark[]>([]);
+  const [savedMarkPreviews, setSavedMarkPreviews] = useState<Record<string, string>>({});
+  const [savedMarksLoading, setSavedMarksLoading] = useState(true);
+  const [savedMarkNotice, setSavedMarkNotice] = useState<string | null>(null);
+  const [savedMarkNoticeIsError, setSavedMarkNoticeIsError] = useState(false);
+  const savedMarkPreviewUrlsRef = useRef(new Map<string, string>());
 
   const selectedItem = items.find((it) => it.id === selectedItemId);
   const displayScale = previewWidth > 0 ? previewWidth / 800 : 1;
@@ -239,6 +258,42 @@ export default function EditorTool() {
     observer.observe(preview);
     return () => observer.disconnect();
   }, [activePageImage]);
+
+  useEffect(() => {
+    let active = true;
+    void listSavedMarks()
+      .then((marks) => {
+        if (!active) return;
+        const previews = new Map(savedMarkPreviewUrlsRef.current);
+        marks.forEach((mark) => {
+          if (!previews.has(mark.id)) {
+            previews.set(mark.id, URL.createObjectURL(mark.image));
+          }
+        });
+        savedMarkPreviewUrlsRef.current = previews;
+        setSavedMarkPreviews(Object.fromEntries(previews));
+        setSavedMarks((current) => {
+          const combined = new Map(marks.map((mark) => [mark.id, mark]));
+          current.forEach((mark) => combined.set(mark.id, mark));
+          return [...combined.values()].sort((first, second) => second.createdAt - first.createdAt);
+        });
+      })
+      .catch(() => {
+        if (active) {
+          setSavedMarkNotice("تعذر قراءة المحفوظات المحلية في هذا المتصفح.");
+          setSavedMarkNoticeIsError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setSavedMarksLoading(false);
+      });
+
+    return () => {
+      active = false;
+      savedMarkPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      savedMarkPreviewUrlsRef.current.clear();
+    };
+  }, []);
 
   const renderPdfPageToImage = async (file: File, pageNum: number): Promise<string> => {
     const pdfjsLib = await loadEditorPdfJs();
@@ -402,6 +457,10 @@ export default function EditorTool() {
       setSaveError("يرجى اختيار صورة للتوقيع.");
       return;
     }
+    if (file.size > 20 * 1024 * 1024) {
+      setSaveError("حجم صورة التوقيع يتجاوز الحد الآمن (20 ميجابايت).");
+      return;
+    }
 
     try {
       const pngDataUrl = await normalizeImageFileToPng(file);
@@ -417,6 +476,7 @@ export default function EditorTool() {
       setSelectedItemId(newItem.id);
       setActiveTool(null);
       setSaveError(null);
+      await storeMarkLocally("signature", file.name, pngDataUrl);
     } catch (error) {
       console.error("Signature image error:", error);
       setSaveError("تعذر قراءة صورة التوقيع.");
@@ -427,6 +487,14 @@ export default function EditorTool() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setSaveError("يرجى اختيار صورة للختم.");
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      setSaveError("حجم صورة الختم يتجاوز الحد الآمن (20 ميجابايت).");
+      return;
+    }
 
     try {
       const pngDataUrl = await normalizeImageFileToPng(file);
@@ -442,13 +510,14 @@ export default function EditorTool() {
       setSelectedItemId(newItem.id);
       setActiveTool(null);
       setSaveError(null);
+      await storeMarkLocally("stamp", file.name, pngDataUrl);
     } catch (error) {
       console.error("Stamp image error:", error);
       setSaveError("تعذر قراءة صورة الختم.");
     }
   };
 
-  const saveSignature = () => {
+  const saveSignature = async () => {
     if (!sigCanvasRef.current) return;
     const dataUrl = sigCanvasRef.current.toDataURL("image/png");
     const newItem: CanvasItem = {
@@ -462,6 +531,140 @@ export default function EditorTool() {
     setItems((prev) => [...prev, newItem]);
     setSelectedItemId(newItem.id);
     setActiveTool(null);
+    await storeMarkLocally("signature", "توقيع مرسوم", dataUrl);
+  };
+
+  const storeMarkLocally = async (kind: SavedMarkKind, name: string, dataUrl: string) => {
+    try {
+      const mark = await saveSavedMark(kind, name, dataUrl);
+      const previewUrl = URL.createObjectURL(mark.image);
+      savedMarkPreviewUrlsRef.current.set(mark.id, previewUrl);
+      setSavedMarkPreviews(Object.fromEntries(savedMarkPreviewUrlsRef.current));
+      setSavedMarks((current) => [mark, ...current.filter((savedMark) => savedMark.id !== mark.id)]);
+      setSavedMarkNotice("حُفظ العنصر في هذا المتصفح فقط، ولن يُرسل إلى خوادم الموقع.");
+      setSavedMarkNoticeIsError(false);
+    } catch (error) {
+      setSavedMarkNotice(
+        error instanceof Error
+          ? error.message
+          : `تعذر حفظ ${kind === "signature" ? "التوقيع" : "الختم"} محلياً.`,
+      );
+      setSavedMarkNoticeIsError(true);
+    }
+  };
+
+  const applySavedMark = async (mark: SavedMark) => {
+    try {
+      const content = await savedMarkBlobToDataUrl(mark.image);
+      const newItem: CanvasItem = {
+        id: createCanvasItemId(),
+        type: "image",
+        content,
+        percentX: 0.35,
+        percentY: mark.kind === "signature" ? 0.4 : 0.35,
+        sizePx: mark.kind === "signature" ? 130 : 120,
+      };
+      setItems((previous) => [...previous, newItem]);
+      setSelectedItemId(newItem.id);
+      setActiveTool(null);
+      setSavedMarkNotice("تمت إضافة العنصر المحفوظ إلى المستند.");
+      setSavedMarkNoticeIsError(false);
+    } catch {
+      setSavedMarkNotice("تعذرت قراءة الصورة المحفوظة من هذا المتصفح.");
+      setSavedMarkNoticeIsError(true);
+    }
+  };
+
+  const removeSavedMark = async (mark: SavedMark) => {
+    try {
+      await deleteSavedMark(mark.id);
+      const previewUrl = savedMarkPreviewUrlsRef.current.get(mark.id);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      savedMarkPreviewUrlsRef.current.delete(mark.id);
+      setSavedMarkPreviews(Object.fromEntries(savedMarkPreviewUrlsRef.current));
+      setSavedMarks((current) => current.filter((savedMark) => savedMark.id !== mark.id));
+      setSavedMarkNotice("تم حذف العنصر من هذا المتصفح.");
+      setSavedMarkNoticeIsError(false);
+    } catch {
+      setSavedMarkNotice("تعذر حذف العنصر من هذا المتصفح.");
+      setSavedMarkNoticeIsError(true);
+    }
+  };
+
+  const removeAllSavedMarks = async () => {
+    try {
+      await deleteAllSavedMarks();
+      savedMarkPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      savedMarkPreviewUrlsRef.current.clear();
+      setSavedMarkPreviews({});
+      setSavedMarks([]);
+      setSavedMarkNotice("تم حذف جميع التواقيع والأختام من هذا المتصفح.");
+      setSavedMarkNoticeIsError(false);
+    } catch {
+      setSavedMarkNotice("تعذر حذف المحفوظات من هذا المتصفح.");
+      setSavedMarkNoticeIsError(true);
+    }
+  };
+
+  const renderSavedMarkLibrary = (kind: SavedMarkKind) => {
+    const marks = savedMarks.filter((mark) => mark.kind === kind);
+    const label = kind === "signature" ? "التواقيع" : "الأختام";
+
+    return (
+      <section className="space-y-3 border-t border-slate-800 pt-3" aria-label={`${label} المحفوظة`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-slate-200">{label} المحفوظة على هذا المتصفح</h3>
+          {savedMarks.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void removeAllSavedMarks()}
+              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/10"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> حذف الكل
+            </button>
+          )}
+        </div>
+        <p className="text-[11px] leading-relaxed text-slate-400">
+          تحفظ الصور في مساحة هذا المتصفح فقط، ولا تُرفع أو تُحفظ على خوادم الموقع. الحد الأقصى للصورة {Math.floor(MAX_SAVED_MARK_BYTES / (1024 * 1024))} ميجابايت، ويمكنك استخدامها أو حذفها في أي وقت.
+        </p>
+        {savedMarksLoading ? (
+          <p className="text-xs text-slate-500">جارٍ تحميل المحفوظات المحلية...</p>
+        ) : marks.length === 0 ? (
+          <p className="text-xs text-slate-500">لا توجد {label} محفوظة على هذا المتصفح.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {marks.map((mark) => (
+              <div key={mark.id} className="min-w-0 space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2">
+                <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg bg-white/5 p-2">
+                  {savedMarkPreviews[mark.id] && (
+                    <img src={savedMarkPreviews[mark.id]} alt={mark.name} className="max-h-full max-w-full object-contain" />
+                  )}
+                </div>
+                <p className="truncate text-[11px] font-semibold text-slate-300" title={mark.name}>{mark.name}</p>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void applySavedMark(mark)}
+                    className="flex-1 rounded-lg bg-purple-600 px-2 py-1.5 text-xs font-bold text-white hover:bg-purple-500"
+                  >
+                    استخدام
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void removeSavedMark(mark)}
+                    aria-label={`حذف ${mark.name}`}
+                    title="حذف من هذا المتصفح"
+                    className="rounded-lg border border-slate-700 px-2 py-1.5 text-slate-300 hover:border-rose-500/50 hover:text-rose-300"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    );
   };
 
   const renderComposedImage = async (): Promise<string> => {
@@ -713,6 +916,19 @@ export default function EditorTool() {
             {saveError}
           </div>
         )}
+        {savedMarkNotice && (
+          <div
+            role={savedMarkNoticeIsError ? "alert" : "status"}
+            aria-live="polite"
+            className={`rounded-xl border px-4 py-3 text-sm font-bold ${
+              savedMarkNoticeIsError
+                ? "border-rose-500/40 bg-rose-950/70 text-rose-200"
+                : "border-emerald-500/30 bg-emerald-950/50 text-emerald-200"
+            }`}
+          >
+            {savedMarkNotice}
+          </div>
+        )}
 
         {/* 🌟 شاشة التحميل المستقلة والبانر الإعلاني عند اكتمال العمل 🌟 */}
         {downloadReady && finalDownloadUrl ? (
@@ -890,6 +1106,19 @@ export default function EditorTool() {
                       <ImageIcon className="w-3.5 h-3.5" /> ختم
                       <input type="file" accept="image/*" onChange={handleStampUpload} className="hidden" />
                     </label>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTool(activeTool === "stamp" ? null : "stamp")}
+                      aria-label="الأختام المحفوظة"
+                      title="الأختام المحفوظة على هذا المتصفح"
+                      className={`px-2.5 py-2 rounded-xl border transition ${
+                        activeTool === "stamp"
+                          ? "bg-purple-500 text-slate-950 border-purple-400"
+                          : "bg-slate-900 text-slate-300 border-slate-800"
+                      }`}
+                    >
+                      <Files className="w-4 h-4" />
+                    </button>
                   </div>
 
                   <button
@@ -904,6 +1133,19 @@ export default function EditorTool() {
                     <Check className="w-3.5 h-3.5" /> حفظ الملف
                   </button>
                 </div>
+
+                {activeTool === "stamp" && (
+                  <div className="p-3 bg-slate-900 border border-slate-800 rounded-2xl space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-sm font-bold text-slate-200">محفوظات الأختام</h2>
+                      <label className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-slate-200 cursor-pointer hover:border-purple-500/50">
+                        <UploadCloud className="h-4 w-4 text-purple-400" /> رفع ختم جديد
+                        <input type="file" accept="image/*" onChange={handleStampUpload} className="hidden" />
+                      </label>
+                    </div>
+                    {renderSavedMarkLibrary("stamp")}
+                  </div>
+                )}
 
                 <div className="hidden md:flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-xl w-fit">
                   <button
@@ -1173,7 +1415,7 @@ export default function EditorTool() {
                           onClick={saveSignature}
                           className="bg-purple-500 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold"
                         >
-                          اعتماد
+                          اعتماد وحفظ محلياً
                         </button>
                         <button
                           onClick={() => {
@@ -1191,7 +1433,7 @@ export default function EditorTool() {
                       <label className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-purple-500/50 bg-slate-950/70 text-center cursor-pointer hover:border-purple-400 transition">
                         <UploadCloud className="w-7 h-7 text-purple-400" />
                         <span className="text-sm font-bold text-slate-200">اختر صورة توقيع من جهازك</span>
-                        <span className="text-[11px] text-slate-500">PNG أو JPG — ستتم إضافتها إلى المستند</span>
+                        <span className="text-[11px] text-slate-500">PNG أو JPG — ستتم إضافتها للمستند وحفظها محلياً</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1200,6 +1442,7 @@ export default function EditorTool() {
                         />
                       </label>
                     )}
+                    {renderSavedMarkLibrary("signature")}
                   </div>
                 )}
 

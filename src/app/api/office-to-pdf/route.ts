@@ -7,6 +7,7 @@ const ADOBE_API_URL = "https://pdf-services.adobe.io";
 const MAX_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_POLL_ATTEMPTS = 90;
 const POLL_INTERVAL_MS = 1000;
+const ADOBE_SERVICE_DOMAINS = ["adobe.io", "adobe.com"];
 const ALLOWED_STORAGE_DOMAINS = ["amazonaws.com", "windows.net"];
 
 const OFFICE_TYPES: Record<string, string> = {
@@ -46,6 +47,28 @@ function assertStorageUrl(value: string): URL {
     url.password.length > 0
   ) {
     throw new Error("Adobe returned an untrusted storage URL.");
+  }
+  return url;
+}
+
+function assertAdobeJobUrl(value: string): URL {
+  let url: URL;
+  try {
+    url = new URL(value, ADOBE_API_URL);
+  } catch {
+    throw new Error("Adobe returned an invalid conversion job URL.");
+  }
+
+  const isTrustedHost = ADOBE_SERVICE_DOMAINS.some(
+    (domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`),
+  );
+  if (
+    url.protocol !== "https:" ||
+    !isTrustedHost ||
+    url.username.length > 0 ||
+    url.password.length > 0
+  ) {
+    throw new Error("رابط مهمة التحويل غير موثوق.");
   }
   return url;
 }
@@ -175,10 +198,7 @@ export async function POST(request: NextRequest) {
 
       const locationHeader = jobResponse.headers.get("location");
       if (!locationHeader) throw new Error("لم تُرجع خدمة التحويل رابط المهمة.");
-      const jobUrl = new URL(locationHeader, ADOBE_API_URL);
-      if (jobUrl.protocol !== "https:" || jobUrl.hostname !== "pdf-services.adobe.io") {
-        throw new Error("رابط مهمة التحويل غير موثوق.");
-      }
+      const jobUrl = assertAdobeJobUrl(locationHeader);
 
       let completedAsset: AdobeAsset | null = null;
       for (let attempt = 0; attempt < MAX_POLL_ATTEMPTS; attempt += 1) {

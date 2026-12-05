@@ -219,8 +219,8 @@ async function createAdobePdf(file: File): Promise<Uint8Array> {
 }
 
 async function getXlsxSheetNames(file: File): Promise<string[]> {
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", bookProps: true });
-  if (workbook.SheetNames.length === 0) throw new Error("لم يتم العثور على أوراق عمل في الملف.");
+  const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  if (!workbook.SheetNames?.length) throw new Error("لم يتم العثور على أوراق عمل في الملف.");
   return workbook.SheetNames;
 }
 

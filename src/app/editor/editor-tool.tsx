@@ -50,6 +50,8 @@ interface CanvasItem {
   isBold?: boolean;
 }
 
+const MAX_IMAGE_SIZE_PX = 1600;
+
 interface EditorPdfViewport {
   width: number;
   height: number;
@@ -834,12 +836,18 @@ export default function EditorTool() {
     window.addEventListener("touchend", cleanup);
   };
 
-  const handleStartResize = (clientX: number, itemId: string, initialSize: number) => {
+  const handleStartResize = (
+    clientX: number,
+    itemId: string,
+    initialSize: number,
+    itemType: CanvasItem["type"],
+  ) => {
     const startX = clientX;
+    const maxSize = itemType === "image" ? MAX_IMAGE_SIZE_PX : 120;
 
     const resizeHandler = (currX: number) => {
       const deltaX = currX - startX;
-      const newSize = Math.max(7, Math.min(120, initialSize + deltaX / displayScale));
+      const newSize = Math.max(7, Math.min(maxSize, initialSize + deltaX / displayScale));
       setItems((prev) =>
         prev.map((it) => (it.id === itemId ? { ...it, sizePx: newSize } : it))
       );
@@ -1585,12 +1593,12 @@ export default function EditorTool() {
                               title="اسحب لتكبير/تصغير الحجم"
                               onMouseDown={(e) => {
                                 e.stopPropagation();
-                                handleStartResize(e.clientX, item.id, item.sizePx);
+                                handleStartResize(e.clientX, item.id, item.sizePx, item.type);
                               }}
                               onTouchStart={(e) => {
                                 e.stopPropagation();
                                 if (e.touches.length > 0) {
-                                  handleStartResize(e.touches[0].clientX, item.id, item.sizePx);
+                                  handleStartResize(e.touches[0].clientX, item.id, item.sizePx, item.type);
                                 }
                               }}
                             >

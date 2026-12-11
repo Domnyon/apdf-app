@@ -3,6 +3,7 @@ import { createContentSecurityPolicy } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  skipTrailingSlashRedirect: true,
   productionBrowserSourceMaps: false,
   async headers() {
     return [

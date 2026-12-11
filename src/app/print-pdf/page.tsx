@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import PrintPdfTool from "./print-pdf-tool";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/print-pdf" },
   title: "طباعة PDF والصور أونلاين من الجوال عبر الواي فاي | APDF",
   description:
     "عاين مستندات PDF والصور من الجوال أو الكمبيوتر، واختر A4 أو Letter ثم افتح نافذة الطباعة لاستخدام الطابعات المتاحة عبر Wi-Fi أو AirPrint.",

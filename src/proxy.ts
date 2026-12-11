@@ -11,32 +11,63 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const isCvDomain = [
+  const requestHosts = [
     request.headers.get("host"),
     request.headers.get("x-forwarded-host"),
-  ].some(
-    (host) =>
-      host
-        ?.split(",")[0]
-        .trim()
-        .toLowerCase()
-        .replace(/:\d+$/, "") === "cv.apdf.app",
+  ].map((host) =>
+    host
+      ?.split(",")[0]
+      .trim()
+      .toLowerCase()
+      .replace(/:\d+$/, ""),
   );
+  const isCvDomain = requestHosts.includes("cv.apdf.app");
+  const isWwwDomain = requestHosts.includes("www.apdf.app");
+  const isApdfDomain =
+    isWwwDomain || requestHosts.includes("apdf.app");
+  const forwardedProtocol = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    .trim()
+    .toLowerCase();
+  const isHttpsRequest =
+    (forwardedProtocol ?? request.nextUrl.protocol.replace(/:$/, "")) ===
+    "https";
+  const shouldRedirectToPrimaryDomain =
+    !isCvDomain &&
+    isApdfDomain &&
+    (isWwwDomain || !isHttpsRequest);
   const pathname = request.nextUrl.pathname;
+  const hasTrailingSlash =
+    pathname !== "/" &&
+    pathname.endsWith("/") &&
+    !pathname.match(/((?!\.well-known(?:\/.*)?)(?:[^/]+\/)*[^/]+\.\w+)/);
   const destinationPath =
     pathname === "/" || pathname === "/cv" || pathname === "/cv/"
       ? "/cv/page.html"
       : pathname.startsWith("/cv/")
         ? pathname
         : `/cv${pathname}`;
-  const response = isCvDomain
-    ? NextResponse.rewrite(
-        new URL(destinationPath, request.url),
-        { request: { headers: requestHeaders } },
+  const redirectDestination = new URL(request.url);
+  redirectDestination.pathname = pathname.replace(/\/+$/, "");
+  if (shouldRedirectToPrimaryDomain) {
+    redirectDestination.protocol = "https:";
+    redirectDestination.host = "apdf.app";
+    redirectDestination.port = "";
+  }
+  const response = hasTrailingSlash || shouldRedirectToPrimaryDomain
+    ? NextResponse.redirect(
+        redirectDestination,
+        isCvDomain ? 308 : 301,
       )
-    : NextResponse.next({
-        request: { headers: requestHeaders },
-      });
+    : isCvDomain
+      ? NextResponse.rewrite(
+          new URL(destinationPath, request.url),
+          { request: { headers: requestHeaders } },
+        )
+      : NextResponse.next({
+          request: { headers: requestHeaders },
+        });
 
   response.headers.set("Content-Security-Policy", csp);
   return response;

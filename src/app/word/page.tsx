@@ -4,6 +4,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import WordEditor from "./word-editor";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/word" },
   title: "محرر وورد مجاني أونلاين | apdf.app",
   description:
     "اكتب وحرر مستنداتك محلياً في المتصفح مع دعم كامل للعربية وRTL، واستورد أو صدّر ملفات Word وPDF مع الحفاظ على خصوصيتك.",

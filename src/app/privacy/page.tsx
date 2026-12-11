@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "سياسة الخصوصية | apdf.app",
   description:
     "تعرف على سياسة الخصوصية ومعايير حماية البيانات والملفات في منصة apdf.app",

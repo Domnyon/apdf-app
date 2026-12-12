@@ -9,8 +9,6 @@ import {
   ArrowLeftRight,
   RotateCw,
   Bot,
-  Sparkles,
-  ShieldCheck,
   Zap,
   Minimize2,
   Printer,
@@ -47,19 +45,6 @@ const tools = [
 export default function HomeTool() {
   return (
     <div className="min-h-screen bg-[#070b12] text-slate-100 font-sans relative flex flex-col justify-between" dir="rtl">
-      {/* Header */}
-      <header className="max-w-5xl mx-auto w-full px-4 py-4 flex items-center justify-between border-b border-slate-900">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/20">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <span className="font-black text-lg tracking-tight text-white">apdf<span className="text-purple-400">.app</span></span>
-        </div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 bg-slate-900/60 px-3 py-1.5 rounded-full border border-slate-800">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> أدوات مجانية وسهلة الاستخدام
-        </div>
-      </header>
-
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-3 py-8 space-y-10 flex-1 w-full">
         <div className="text-center space-y-3 max-w-2xl mx-auto">

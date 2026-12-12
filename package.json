@@ -14,6 +14,7 @@
     "@google/genai": "latest",
     "@pdf-lib/fontkit": "^1.1.1",
     "@types/jszip": "^3.4.0",
+    "arabic-reshaper": "^1.1.0",
     "browser-image-compression": "^2.0.2",
     "docx": "^9.16.0",
     "html2canvas": "^1.4.1",

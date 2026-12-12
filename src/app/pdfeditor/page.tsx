@@ -11,9 +11,9 @@ import {
 import fontkit from "@pdf-lib/fontkit";
 import {
   PDFDocument,
-  StandardFonts,
   rgb,
 } from "pdf-lib";
+import ArabicReshaper from "arabic-reshaper";
 import type {
   PDFDocumentProxy,
   PDFPageProxy,
@@ -23,6 +23,7 @@ import type {
 
 const MAX_PAGE_WIDTH = 840;
 const ARABIC_TEXT = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/u;
+const PDF_FIELD_FONT_SIZE = 12;
 
 type PdfField = {
   id: string;
@@ -275,37 +276,6 @@ function detectFormRectangles(
   });
 }
 
-function drawArabicText(
-  text: string,
-  width: number,
-  height: number,
-): HTMLCanvasElement {
-  const scale = 3;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.ceil(width * scale));
-  canvas.height = Math.max(1, Math.ceil(height * scale));
-
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("تعذر تجهيز النص العربي للملف.");
-  }
-
-  context.scale(scale, scale);
-  context.font = `${Math.max(8, Math.min(20, height * 0.68))}px Arial, sans-serif`;
-  context.fillStyle = "#000000";
-  context.textBaseline = "middle";
-  context.direction = ARABIC_TEXT.test(text) ? "rtl" : "ltr";
-  context.textAlign = context.direction === "rtl" ? "right" : "left";
-  context.fillText(
-    text,
-    context.direction === "rtl" ? width - 3 : 3,
-    height / 2,
-    Math.max(1, width - 6),
-  );
-
-  return canvas;
-}
-
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
@@ -334,6 +304,18 @@ export default function PdfEditorPage() {
     },
     [],
   );
+
+  useEffect(() => {
+    const notoFont = new FontFace(
+      "Noto Sans Arabic",
+      'url("/NotoSansArabic.ttf")',
+    );
+    void notoFont.load().then((loadedFont) => {
+      document.fonts.add(loadedFont);
+    }).catch(() => {
+      // The PDF export embeds the font independently; the preview uses a fallback only if unavailable.
+    });
+  }, []);
 
   useEffect(() => {
     renderTasksRef.current.forEach((task) => task.cancel());
@@ -496,7 +478,14 @@ export default function PdfEditorPage() {
         throw new Error("تغير عدد صفحات الملف أثناء المعالجة.");
       }
 
-      const standardFont = await outputPdf.embedFont(StandardFonts.Helvetica);
+      const fontResponse = await fetch("/NotoSansArabic.ttf");
+      if (!fontResponse.ok) {
+        throw new Error("تعذر تحميل خط النصوص العربية المضمن.");
+      }
+      const arabicFontBytes = await fontResponse.arrayBuffer();
+      const arabicFont = await outputPdf.embedFont(arabicFontBytes, {
+        subset: true,
+      });
       const outputPages = outputPdf.getPages();
 
       for (const pageInfo of pages) {
@@ -506,39 +495,26 @@ export default function PdfEditorPage() {
           const text = field.value.trim();
           if (!text) continue;
 
-          const fontSize = Math.max(7, Math.min(18, field.pdfHeight * 0.68));
-          let canUseStandardFont = true;
-          try {
-            standardFont.encodeText(text);
-          } catch {
-            canUseStandardFont = false;
-          }
+          const hasArabic = ARABIC_TEXT.test(text);
+          const displayText = hasArabic
+            ? ArabicReshaper.convertArabic(text)
+            : text;
+          const textWidth = arabicFont.widthOfTextAtSize(
+            displayText,
+            PDF_FIELD_FONT_SIZE,
+          );
+          const availableWidth = Math.max(1, field.pdfWidth - 6);
+          const x = hasArabic
+            ? field.pdfX + field.pdfWidth - 3 - Math.min(textWidth, availableWidth)
+            : field.pdfX + 3;
 
-          if (canUseStandardFont) {
-            outputPage.drawText(text, {
-              x: field.pdfX + 3,
-              y: field.pdfY + (field.pdfHeight - fontSize) / 2,
-              size: fontSize,
-              font: standardFont,
-              color: rgb(0, 0, 0),
-              maxWidth: Math.max(1, field.pdfWidth - 6),
-            });
-          } else {
-            const textCanvas = drawArabicText(
-              text,
-              field.pdfWidth,
-              field.pdfHeight,
-            );
-            const textImage = await outputPdf.embedPng(
-              textCanvas.toDataURL("image/png"),
-            );
-            outputPage.drawImage(textImage, {
-              x: field.pdfX,
-              y: field.pdfY,
-              width: field.pdfWidth,
-              height: field.pdfHeight,
-            });
-          }
+          outputPage.drawText(displayText, {
+            x,
+            y: field.pdfY + (field.pdfHeight - PDF_FIELD_FONT_SIZE) / 2,
+            size: PDF_FIELD_FONT_SIZE,
+            font: arabicFont,
+            color: rgb(0, 0, 0),
+          });
         }
       }
 
@@ -748,7 +724,7 @@ export default function PdfEditorPage() {
                       key={field.id}
                       type="text"
                       value={field.value}
-                      dir="auto"
+                      dir="rtl"
                       lang="ar"
                       disabled={false}
                       readOnly={false}
@@ -762,15 +738,16 @@ export default function PdfEditorPage() {
                           event.target.value,
                         )
                       }
-                      className="absolute box-border cursor-text rounded-sm border border-transparent bg-white/80 px-1 text-[11px] leading-none text-black outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/60 hover:border-blue-400/70"
+                      className="absolute box-border cursor-text rounded-sm border border-transparent bg-white/80 px-1 text-[12px] leading-none text-black outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/60 hover:border-blue-400/70"
                       style={{
                         left: `${(field.left / pageInfo.viewport.width) * 100}%`,
                         top: `${(field.top / pageInfo.viewport.height) * 100}%`,
                         width: `${(field.width / pageInfo.viewport.width) * 100}%`,
                         height: `${(field.height / pageInfo.viewport.height) * 100}%`,
-                        fontSize: `max(8px, min(16px, ${field.height * 0.65}px))`,
-                        fontFamily: "Arial, Tahoma, sans-serif",
-                        textAlign: "start",
+                        fontSize: `${PDF_FIELD_FONT_SIZE}px`,
+                        fontFamily: '"Noto Sans Arabic", Arial, Tahoma, sans-serif',
+                        direction: "rtl",
+                        textAlign: "right",
                       }}
                     />
                     ))}

@@ -647,12 +647,6 @@ export default function PdfEditorPage() {
                       </button>
                     ))}
                   </div>
-                  <div className="flex h-9 overflow-hidden rounded-lg border border-slate-700" dir="ltr" aria-label="تحريك النص">
-                    <ToolbarButton label="يسار" icon={<span aria-hidden="true">←</span>} onClick={() => moveSelectedText(-1, 0)} disabled={!selectedTextId} />
-                    <ToolbarButton label="يمين" icon={<span aria-hidden="true">→</span>} onClick={() => moveSelectedText(1, 0)} disabled={!selectedTextId} />
-                    <ToolbarButton label="أعلى" icon={<span aria-hidden="true">↑</span>} onClick={() => moveSelectedText(0, -1)} disabled={!selectedTextId} />
-                    <ToolbarButton label="أسفل" icon={<span aria-hidden="true">↓</span>} onClick={() => moveSelectedText(0, 1)} disabled={!selectedTextId} />
-                  </div>
                   <div className="mr-auto flex items-center gap-1">
                     <ToolbarButton label="إحضار للأمام" icon={<ArrowUpToLine className="h-4 w-4" />} disabled />
                     <ToolbarButton label="إرسال للخلف" icon={<ArrowDownToLine className="h-4 w-4" />} disabled />
@@ -833,7 +827,11 @@ export default function PdfEditorPage() {
                       onChange={(event) =>
                         updateFreeText(item.id, event.target.value)
                       }
-                      className="absolute z-20 resize-none border-0 bg-transparent p-0 text-black shadow-none outline-none ring-0"
+                      className={`absolute z-20 cursor-move resize-none bg-transparent p-1 text-black shadow-none outline-none ring-0 ${
+                        selectedTextId === item.id
+                          ? "border border-dashed border-blue-500"
+                          : "border border-transparent hover:border-blue-400/70"
+                      }`}
                       style={{
                         left: `${(item.left / pageInfo.viewport.width) * 100}%`,
                         top: `${(item.top / pageInfo.viewport.height) * 100}%`,
@@ -849,7 +847,6 @@ export default function PdfEditorPage() {
                         textAlign: item.align,
                         color: item.color,
                         opacity: item.opacity / 100,
-                        border: "none",
                         boxShadow: "none",
                       }}
                     />

@@ -2,9 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  BookOpen,
+  Brush,
+  Files,
   Download,
+  Highlighter,
   FileText,
+  Image,
+  Link2,
   LoaderCircle,
+  List,
+  PenLine,
+  Printer,
+  Redo2,
+  Search,
+  Stamp,
+  Undo2,
   RotateCcw,
   Type,
   UploadCloud,
@@ -38,12 +53,50 @@ type FreeTextItem = {
   left: number;
   top: number;
   value: string;
+  fontSize: number;
+  fontFamily: "Noto Sans Arabic" | "Helvetica";
+  color: string;
+  opacity: number;
+  align: "right" | "left";
 };
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
     : "حدث خطأ أثناء معالجة ملف PDF.";
+}
+
+function ToolbarButton({
+  label,
+  icon,
+  active = false,
+  disabled = false,
+  onClick,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  active?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className={`flex h-10 min-w-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-1.5 text-[9px] font-bold transition ${
+        active
+          ? "border-blue-500/60 bg-blue-500/20 text-blue-100"
+          : "border-transparent text-slate-300 hover:border-slate-700 hover:bg-slate-800"
+      } disabled:cursor-not-allowed disabled:opacity-35`}
+    >
+      {icon}
+      <span className="whitespace-nowrap">{label}</span>
+    </button>
+  );
 }
 
 export default function PdfEditorPage() {
@@ -59,6 +112,15 @@ export default function PdfEditorPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [isAddTextMode, setIsAddTextMode] = useState(false);
   const [freeTextItems, setFreeTextItems] = useState<FreeTextItem[]>([]);
+  const [undoItems, setUndoItems] = useState<FreeTextItem[][]>([]);
+  const [redoItems, setRedoItems] = useState<FreeTextItem[][]>([]);
+  const [textFont, setTextFont] = useState<"Noto Sans Arabic" | "Helvetica">(
+    "Noto Sans Arabic",
+  );
+  const [textColor, setTextColor] = useState("#111827");
+  const [textOpacity, setTextOpacity] = useState(100);
+  const [textSize, setTextSize] = useState(PDF_FIELD_FONT_SIZE);
+  const [textAlign, setTextAlign] = useState<"right" | "left">("right");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -150,16 +212,45 @@ export default function PdfEditorPage() {
       left,
       top,
       value: "",
+      fontSize: textSize,
+      fontFamily: textFont,
+      color: textColor,
+      opacity: textOpacity,
+      align: textAlign,
     };
+    setUndoItems((current) => [...current, freeTextItems]);
+    setRedoItems([]);
     setFreeTextItems((current) => [...current, item]);
   };
 
   const updateFreeText = (itemId: string, value: string) => {
-    setFreeTextItems((current) =>
-      current.map((item) =>
+    setFreeTextItems((current) => {
+      setUndoItems((history) => [...history, current]);
+      setRedoItems([]);
+      return current.map((item) =>
         item.id === itemId ? { ...item, value } : item,
-      ),
-    );
+      );
+    });
+  };
+
+  const undo = () => {
+    setUndoItems((history) => {
+      if (history.length === 0) return history;
+      const previous = history[history.length - 1];
+      setRedoItems((next) => [freeTextItems, ...next]);
+      setFreeTextItems(previous);
+      return history.slice(0, -1);
+    });
+  };
+
+  const redo = () => {
+    setRedoItems((history) => {
+      if (history.length === 0) return history;
+      const next = history[0];
+      setUndoItems((previous) => [...previous, freeTextItems]);
+      setFreeTextItems(next);
+      return history.slice(1);
+    });
   };
 
   const loadPdf = async (selectedFile: File) => {
@@ -284,13 +375,15 @@ export default function PdfEditorPage() {
             const text = lines[lineIndex].trim();
             if (!text) continue;
 
-            const hasArabic = ARABIC_TEXT.test(text);
+            const hasArabic =
+              item.fontFamily === "Noto Sans Arabic" ||
+              ARABIC_TEXT.test(text);
             const displayText = hasArabic
               ? ArabicReshaper.convertArabic(text)
               : text;
             const textWidth = arabicFont.widthOfTextAtSize(
               displayText,
-              PDF_FIELD_FONT_SIZE,
+              item.fontSize,
             );
             const scaleX = outputPage.getWidth() / pageInfo.viewport.width;
             const scaleY = outputPage.getHeight() / pageInfo.viewport.height;
@@ -299,14 +392,20 @@ export default function PdfEditorPage() {
               : item.left * scaleX;
             const y =
               outputPage.getHeight() -
-              (item.top + 12 + lineIndex * 16) * scaleY;
+              (item.top + item.fontSize + lineIndex * (item.fontSize + 4)) *
+                scaleY;
 
             outputPage.drawText(displayText, {
               x: Math.max(0, x),
               y: Math.max(0, y),
-              size: PDF_FIELD_FONT_SIZE,
+              size: item.fontSize,
               font: arabicFont,
-              color: rgb(0, 0, 0),
+              color: rgb(
+                parseInt(item.color.slice(1, 3), 16) / 255,
+                parseInt(item.color.slice(3, 5), 16) / 255,
+                parseInt(item.color.slice(5, 7), 16) / 255,
+              ),
+              opacity: item.opacity / 100,
             });
           }
         }
@@ -371,7 +470,7 @@ export default function PdfEditorPage() {
           </p>
         </header>
 
-        <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mb-6 flex flex-col items-stretch gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -379,63 +478,87 @@ export default function PdfEditorPage() {
             className="hidden"
             onChange={handleFileChange}
           />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isLoading || isExporting}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? (
-              <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin" />
-            ) : (
-              <UploadCloud aria-hidden="true" className="h-5 w-5" />
-            )}
-            {file ? "اختيار ملف آخر" : "اختر ملف PDF"}
-          </button>
-
           {pages.length > 0 && (
             <>
-              <button
-                type="button"
-                onClick={() => setIsAddTextMode((enabled) => !enabled)}
-                className={`min-h-11 rounded-xl border px-4 py-3 text-sm font-bold transition ${
-                  isAddTextMode
-                    ? "border-blue-500/50 bg-blue-500/20 text-blue-100"
-                    : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
-                }`}
-                aria-pressed={isAddTextMode}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Type aria-hidden="true" className="h-4 w-4" />
-                  إضافة نص
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void downloadFilledPdf()}
-                disabled={isExporting || isLoading}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-bold text-emerald-200 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isExporting ? (
-                  <LoaderCircle
-                    aria-hidden="true"
-                    className="h-5 w-5 animate-spin"
-                  />
-                ) : (
-                  <Download aria-hidden="true" className="h-5 w-5" />
-                )}
-                تحميل الملف النهائي
-              </button>
-              <button
-                type="button"
-                onClick={() => void reset()}
-                disabled={isExporting}
-                aria-label="إزالة الملف"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-bold text-slate-300 transition hover:bg-slate-800 disabled:opacity-60"
-              >
-                <RotateCcw aria-hidden="true" className="h-4 w-4" />
-                إعادة ضبط
-              </button>
+              <div className="flex min-h-14 w-full items-center justify-between gap-2 overflow-x-auto rounded-xl border border-slate-700 bg-slate-950/90 p-2">
+                <div className="flex shrink-0 items-center gap-1">
+                  <ToolbarButton label="إضافة صفحات" icon={<Files className="h-4 w-4" />} onClick={() => fileInputRef.current?.click()} />
+                  <ToolbarButton label="تراجع" icon={<Undo2 className="h-4 w-4" />} onClick={undo} disabled={undoItems.length === 0} />
+                  <ToolbarButton label="إعادة" icon={<Redo2 className="h-4 w-4" />} onClick={redo} disabled={redoItems.length === 0} />
+                  <ToolbarButton label="إضافة نص" icon={<Type className="h-4 w-4" />} active={isAddTextMode} onClick={() => setIsAddTextMode((enabled) => !enabled)} />
+                  <ToolbarButton label="وقّع" icon={<PenLine className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="رسم" icon={<Brush className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="خط" icon={<PenLine className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="تمييز النص" icon={<Highlighter className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="صورة" icon={<Image className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="ختم" icon={<Stamp className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="رابط" icon={<Link2 className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="ملاحظة" icon={<BookOpen className="h-4 w-4" />} disabled />
+                </div>
+                <div className="flex shrink-0 items-center gap-1 border-r border-slate-700 pr-2">
+                  <ToolbarButton label="إدارة الصفحات" icon={<List className="h-4 w-4" />} disabled />
+                  <ToolbarButton label="طباعة" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()} />
+                  <ToolbarButton label="بحث" icon={<Search className="h-4 w-4" />} onClick={() => {
+                    const query = window.prompt("ابحث في الصفحة");
+                    if (query) {
+                      const browserWindow = window as Window & {
+                        find?: (text: string, caseSensitive?: boolean) => boolean;
+                      };
+                      browserWindow.find?.(query, false);
+                    }
+                  }} />
+                </div>
+              </div>
+
+              {isAddTextMode && (
+                <div className="flex min-h-12 w-full items-center gap-2 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 px-2 py-2">
+                  <select
+                    aria-label="خط النص"
+                    value={textFont}
+                    onChange={(event) => setTextFont(event.target.value as "Noto Sans Arabic" | "Helvetica")}
+                    className="h-9 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100"
+                  >
+                    <option value="Noto Sans Arabic">Noto Sans Arabic</option>
+                    <option value="Helvetica">Helvetica</option>
+                  </select>
+                  <label className="flex h-9 items-center gap-2 rounded-lg border border-slate-700 px-2 text-xs text-slate-300">
+                    اللون
+                    <input aria-label="لون النص" type="color" value={textColor} onChange={(event) => setTextColor(event.target.value)} className="h-6 w-7 border-0 bg-transparent p-0" />
+                  </label>
+                  <label className="flex h-9 items-center gap-2 rounded-lg border border-slate-700 px-2 text-xs text-slate-300">
+                    <input aria-label="شفافية النص" type="range" min="10" max="100" value={textOpacity} onChange={(event) => setTextOpacity(Number(event.target.value))} className="w-20" />
+                    {textOpacity}%
+                  </label>
+                  <select
+                    aria-label="حجم الخط"
+                    value={textSize}
+                    onChange={(event) => setTextSize(Number(event.target.value))}
+                    className="h-9 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100"
+                  >
+                    {[12, 14, 16, 18, 20].map((size) => <option key={size} value={size}>{size}px</option>)}
+                  </select>
+                  <div className="flex h-9 overflow-hidden rounded-lg border border-slate-700" dir="ltr">
+                    <button type="button" aria-label="محاذاة لليمين RTL" onClick={() => setTextAlign("right")} className={`px-3 text-xs ${textAlign === "right" ? "bg-blue-600 text-white" : "bg-slate-950 text-slate-300"}`}>RTL</button>
+                    <button type="button" aria-label="محاذاة لليسار" onClick={() => setTextAlign("left")} className={`px-3 text-xs ${textAlign === "left" ? "bg-blue-600 text-white" : "bg-slate-950 text-slate-300"}`}>LTR</button>
+                  </div>
+                  <div className="mr-auto flex items-center gap-1">
+                    <ToolbarButton label="إحضار للأمام" icon={<ArrowUpToLine className="h-4 w-4" />} disabled />
+                    <ToolbarButton label="إرسال للخلف" icon={<ArrowDownToLine className="h-4 w-4" />} disabled />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-center gap-2">
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs font-bold text-slate-200">
+                  <UploadCloud className="h-4 w-4" /> اختيار ملف آخر
+                </button>
+                <button type="button" onClick={() => void downloadFilledPdf()} disabled={isExporting} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-bold text-emerald-200">
+                  {isExporting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} تحميل الملف النهائي
+                </button>
+                <button type="button" onClick={() => void reset()} disabled={isExporting} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs font-bold text-slate-300">
+                  <RotateCcw className="h-4 w-4" /> إعادة ضبط
+                </button>
+              </div>
             </>
           )}
         </div>
@@ -538,12 +661,16 @@ export default function PdfEditorPage() {
                         top: `${(item.top / pageInfo.viewport.height) * 100}%`,
                         width: "220px",
                         minHeight: "24px",
-                        fontSize: `${PDF_FIELD_FONT_SIZE}px`,
-                        lineHeight: "16px",
+                        fontSize: `${item.fontSize}px`,
+                        lineHeight: `${item.fontSize + 4}px`,
                         fontFamily:
-                          '"Noto Sans Arabic", Arial, Tahoma, sans-serif',
-                        direction: "rtl",
-                        textAlign: "right",
+                          item.fontFamily === "Noto Sans Arabic"
+                            ? '"Noto Sans Arabic", Arial, Tahoma, sans-serif'
+                            : "Helvetica, Arial, sans-serif",
+                        direction: item.align === "right" ? "rtl" : "ltr",
+                        textAlign: item.align,
+                        color: item.color,
+                        opacity: item.opacity / 100,
                         border: "none",
                         boxShadow: "none",
                       }}

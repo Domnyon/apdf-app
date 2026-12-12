@@ -27,6 +27,7 @@ import {
 import fontkit from "@pdf-lib/fontkit";
 import {
   PDFDocument,
+  StandardFonts,
   rgb,
 } from "pdf-lib";
 import ArabicReshaper from "arabic-reshaper";
@@ -57,7 +58,8 @@ type FreeTextItem = {
   fontFamily: "Noto Sans Arabic" | "Helvetica";
   color: string;
   opacity: number;
-  align: "right" | "left";
+  direction: "rtl" | "ltr";
+  align: "right" | "center" | "left";
 };
 
 function getErrorMessage(error: unknown): string {
@@ -112,6 +114,7 @@ export default function PdfEditorPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [isAddTextMode, setIsAddTextMode] = useState(false);
   const [freeTextItems, setFreeTextItems] = useState<FreeTextItem[]>([]);
+  const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
   const [undoItems, setUndoItems] = useState<FreeTextItem[][]>([]);
   const [redoItems, setRedoItems] = useState<FreeTextItem[][]>([]);
   const [textFont, setTextFont] = useState<"Noto Sans Arabic" | "Helvetica">(
@@ -120,7 +123,8 @@ export default function PdfEditorPage() {
   const [textColor, setTextColor] = useState("#111827");
   const [textOpacity, setTextOpacity] = useState(100);
   const [textSize, setTextSize] = useState(PDF_FIELD_FONT_SIZE);
-  const [textAlign, setTextAlign] = useState<"right" | "left">("right");
+  const [textDirection, setTextDirection] = useState<"rtl" | "ltr">("rtl");
+  const [textAlign, setTextAlign] = useState<"right" | "center" | "left">("right");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -143,6 +147,18 @@ export default function PdfEditorPage() {
       // The PDF export embeds the font independently; the preview uses a fallback only if unavailable.
     });
   }, []);
+
+  useEffect(() => {
+    if (!selectedTextId) return;
+    const selected = freeTextItems.find((item) => item.id === selectedTextId);
+    if (!selected) return;
+    setTextFont(selected.fontFamily);
+    setTextColor(selected.color);
+    setTextOpacity(selected.opacity);
+    setTextSize(selected.fontSize);
+    setTextDirection(selected.direction);
+    setTextAlign(selected.align);
+  }, [selectedTextId, freeTextItems]);
 
   useEffect(() => {
     renderTasksRef.current.forEach((task) => task.cancel());
@@ -216,11 +232,13 @@ export default function PdfEditorPage() {
       fontFamily: textFont,
       color: textColor,
       opacity: textOpacity,
+      direction: textDirection,
       align: textAlign,
     };
     setUndoItems((current) => [...current, freeTextItems]);
     setRedoItems([]);
     setFreeTextItems((current) => [...current, item]);
+    setSelectedTextId(item.id);
   };
 
   const updateFreeText = (itemId: string, value: string) => {
@@ -231,6 +249,40 @@ export default function PdfEditorPage() {
         item.id === itemId ? { ...item, value } : item,
       );
     });
+  };
+
+  const updateSelectedText = (
+    updates: Partial<FreeTextItem>,
+  ) => {
+    if (!selectedTextId) return;
+    setUndoItems((history) => [...history, freeTextItems]);
+    setRedoItems([]);
+    setFreeTextItems((current) =>
+      current.map((item) =>
+        item.id === selectedTextId ? { ...item, ...updates } : item,
+      ),
+    );
+  };
+
+  const moveSelectedText = (
+    deltaX: number,
+    deltaY: number,
+  ) => {
+    if (!selectedTextId) return;
+    setFreeTextItems((current) =>
+      current.map((item) => {
+        if (item.id !== selectedTextId) return item;
+        const page = pages.find((candidate) => candidate.number === item.pageNumber);
+        if (!page) return item;
+        const maxLeft = Math.max(0, page.viewport.width - 220);
+        const maxTop = Math.max(0, page.viewport.height - 28);
+        return {
+          ...item,
+          left: Math.max(0, Math.min(maxLeft, item.left + deltaX)),
+          top: Math.max(0, Math.min(maxTop, item.top + deltaY)),
+        };
+      }),
+    );
   };
 
   const undo = () => {
@@ -263,6 +315,7 @@ export default function PdfEditorPage() {
     setIsLoading(true);
     setIsAddTextMode(false);
     setFreeTextItems([]);
+    setSelectedTextId(null);
 
     try {
       await pdfDocumentRef.current?.destroy();
@@ -361,6 +414,7 @@ export default function PdfEditorPage() {
       const arabicFont = await outputPdf.embedFont(arabicFontBytes, {
         subset: true,
       });
+      const helveticaFont = await outputPdf.embedFont(StandardFonts.Helvetica);
       const outputPages = outputPdf.getPages();
 
       for (const pageInfo of pages) {
@@ -376,20 +430,30 @@ export default function PdfEditorPage() {
             if (!text) continue;
 
             const hasArabic =
-              item.fontFamily === "Noto Sans Arabic" ||
-              ARABIC_TEXT.test(text);
+              item.direction === "rtl" &&
+              (item.fontFamily === "Noto Sans Arabic" ||
+                ARABIC_TEXT.test(text));
             const displayText = hasArabic
               ? ArabicReshaper.convertArabic(text)
               : text;
-            const textWidth = arabicFont.widthOfTextAtSize(
+            const exportFont =
+              item.fontFamily === "Noto Sans Arabic"
+                ? arabicFont
+                : helveticaFont;
+            const textWidth = exportFont.widthOfTextAtSize(
               displayText,
               item.fontSize,
             );
             const scaleX = outputPage.getWidth() / pageInfo.viewport.width;
             const scaleY = outputPage.getHeight() / pageInfo.viewport.height;
-            const x = hasArabic
-              ? item.left * scaleX + 220 * scaleX - textWidth
-              : item.left * scaleX;
+            const previewAnchorX = item.left * scaleX;
+            const previewWidth = 220 * scaleX;
+            const x =
+              item.align === "center"
+                ? previewAnchorX + (previewWidth - textWidth) / 2
+                : item.align === "right"
+                  ? previewAnchorX + previewWidth - textWidth
+                  : previewAnchorX;
             const y =
               outputPage.getHeight() -
               (item.top + item.fontSize + lineIndex * (item.fontSize + 4)) *
@@ -399,7 +463,7 @@ export default function PdfEditorPage() {
               x: Math.max(0, x),
               y: Math.max(0, y),
               size: item.fontSize,
-              font: arabicFont,
+              font: exportFont,
               color: rgb(
                 parseInt(item.color.slice(1, 3), 16) / 255,
                 parseInt(item.color.slice(3, 5), 16) / 255,
@@ -446,6 +510,7 @@ export default function PdfEditorPage() {
     pagesRef.current = [];
     setPages([]);
     setFreeTextItems([]);
+    setSelectedTextId(null);
     setIsLoading(false);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -515,7 +580,11 @@ export default function PdfEditorPage() {
                   <select
                     aria-label="خط النص"
                     value={textFont}
-                    onChange={(event) => setTextFont(event.target.value as "Noto Sans Arabic" | "Helvetica")}
+                    onChange={(event) => {
+                      const font = event.target.value as "Noto Sans Arabic" | "Helvetica";
+                      setTextFont(font);
+                      updateSelectedText({ fontFamily: font });
+                    }}
                     className="h-9 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100"
                   >
                     <option value="Noto Sans Arabic">Noto Sans Arabic</option>
@@ -523,23 +592,66 @@ export default function PdfEditorPage() {
                   </select>
                   <label className="flex h-9 items-center gap-2 rounded-lg border border-slate-700 px-2 text-xs text-slate-300">
                     اللون
-                    <input aria-label="لون النص" type="color" value={textColor} onChange={(event) => setTextColor(event.target.value)} className="h-6 w-7 border-0 bg-transparent p-0" />
+                    <input aria-label="لون النص" type="color" value={textColor} onChange={(event) => {
+                      setTextColor(event.target.value);
+                      updateSelectedText({ color: event.target.value });
+                    }} className="h-6 w-7 border-0 bg-transparent p-0" />
                   </label>
                   <label className="flex h-9 items-center gap-2 rounded-lg border border-slate-700 px-2 text-xs text-slate-300">
-                    <input aria-label="شفافية النص" type="range" min="10" max="100" value={textOpacity} onChange={(event) => setTextOpacity(Number(event.target.value))} className="w-20" />
+                    <input aria-label="شفافية النص" type="range" min="10" max="100" value={textOpacity} onChange={(event) => {
+                      const opacity = Number(event.target.value);
+                      setTextOpacity(opacity);
+                      updateSelectedText({ opacity });
+                    }} className="w-20" />
                     {textOpacity}%
                   </label>
                   <select
                     aria-label="حجم الخط"
                     value={textSize}
-                    onChange={(event) => setTextSize(Number(event.target.value))}
+                    onChange={(event) => {
+                      const size = Number(event.target.value);
+                      setTextSize(size);
+                      updateSelectedText({ fontSize: size });
+                    }}
                     className="h-9 rounded-lg border border-slate-700 bg-slate-950 px-2 text-xs text-slate-100"
                   >
                     {[12, 14, 16, 18, 20].map((size) => <option key={size} value={size}>{size}px</option>)}
                   </select>
-                  <div className="flex h-9 overflow-hidden rounded-lg border border-slate-700" dir="ltr">
-                    <button type="button" aria-label="محاذاة لليمين RTL" onClick={() => setTextAlign("right")} className={`px-3 text-xs ${textAlign === "right" ? "bg-blue-600 text-white" : "bg-slate-950 text-slate-300"}`}>RTL</button>
-                    <button type="button" aria-label="محاذاة لليسار" onClick={() => setTextAlign("left")} className={`px-3 text-xs ${textAlign === "left" ? "bg-blue-600 text-white" : "bg-slate-950 text-slate-300"}`}>LTR</button>
+                  <div className="flex h-9 overflow-hidden rounded-lg border border-slate-700" dir="ltr" aria-label="اتجاه النص">
+                    <button type="button" aria-label="اتجاه RTL" onClick={() => {
+                      setTextDirection("rtl");
+                      updateSelectedText({ direction: "rtl" });
+                    }} className={`px-3 text-xs ${textDirection === "rtl" ? "bg-blue-600 text-white" : "bg-slate-950 text-slate-300"}`}>RTL</button>
+                    <button type="button" aria-label="اتجاه LTR" onClick={() => {
+                      setTextDirection("ltr");
+                      updateSelectedText({ direction: "ltr" });
+                    }} className={`px-3 text-xs ${textDirection === "ltr" ? "bg-blue-600 text-white" : "bg-slate-950 text-slate-300"}`}>LTR</button>
+                  </div>
+                  <div className="flex h-9 overflow-hidden rounded-lg border border-slate-700" dir="rtl" aria-label="محاذاة النص">
+                    {([
+                      ["right", "يمين"],
+                      ["center", "وسط"],
+                      ["left", "يسار"],
+                    ] as const).map(([align, label]) => (
+                      <button
+                        key={align}
+                        type="button"
+                        aria-label={`محاذاة إلى ${label}`}
+                        onClick={() => {
+                          setTextAlign(align);
+                          updateSelectedText({ align });
+                        }}
+                        className={`px-2.5 text-xs ${textAlign === align ? "bg-violet-600 text-white" : "bg-slate-950 text-slate-300"}`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex h-9 overflow-hidden rounded-lg border border-slate-700" dir="ltr" aria-label="تحريك النص">
+                    <ToolbarButton label="يسار" icon={<span aria-hidden="true">←</span>} onClick={() => moveSelectedText(-1, 0)} disabled={!selectedTextId} />
+                    <ToolbarButton label="يمين" icon={<span aria-hidden="true">→</span>} onClick={() => moveSelectedText(1, 0)} disabled={!selectedTextId} />
+                    <ToolbarButton label="أعلى" icon={<span aria-hidden="true">↑</span>} onClick={() => moveSelectedText(0, -1)} disabled={!selectedTextId} />
+                    <ToolbarButton label="أسفل" icon={<span aria-hidden="true">↓</span>} onClick={() => moveSelectedText(0, 1)} disabled={!selectedTextId} />
                   </div>
                   <div className="mr-auto flex items-center gap-1">
                     <ToolbarButton label="إحضار للأمام" icon={<ArrowUpToLine className="h-4 w-4" />} disabled />
@@ -646,12 +758,78 @@ export default function PdfEditorPage() {
                     <textarea
                       key={item.id}
                       value={item.value}
-                      dir="rtl"
+                      dir={item.direction}
                       lang="ar"
                       autoFocus
                       rows={1}
                       aria-label={`نص حر في الصفحة ${pageInfo.number}`}
-                      onClick={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setSelectedTextId(item.id);
+                      }}
+                      onFocus={() => setSelectedTextId(item.id)}
+                      onPointerDown={(event) => {
+                        event.stopPropagation();
+                        setSelectedTextId(item.id);
+                        setUndoItems((history) => [...history, freeTextItems]);
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        event.currentTarget.dataset.dragging = "true";
+                      }}
+                      onPointerMove={(event) => {
+                        if (event.currentTarget.dataset.dragging !== "true") return;
+                        const pageBounds =
+                          event.currentTarget.parentElement?.getBoundingClientRect();
+                        if (!pageBounds) return;
+                        const left =
+                          ((event.clientX - pageBounds.left) / pageBounds.width) *
+                          pageInfo.viewport.width;
+                        const top =
+                          ((event.clientY - pageBounds.top) / pageBounds.height) *
+                          pageInfo.viewport.height;
+                        setFreeTextItems((current) =>
+                          current.map((candidate) =>
+                            candidate.id === item.id
+                              ? {
+                                  ...candidate,
+                                  left: Math.max(
+                                    0,
+                                    Math.min(
+                                      pageInfo.viewport.width - 220,
+                                      left,
+                                    ),
+                                  ),
+                                  top: Math.max(
+                                    0,
+                                    Math.min(
+                                      pageInfo.viewport.height - 28,
+                                      top,
+                                    ),
+                                  ),
+                                }
+                              : candidate,
+                          ),
+                        );
+                      }}
+                      onPointerUp={(event) => {
+                        event.currentTarget.dataset.dragging = "false";
+                        event.currentTarget.releasePointerCapture(event.pointerId);
+                      }}
+                      onKeyDown={(event) => {
+                        const distance = event.shiftKey ? 10 : 1;
+                        if (event.key === "ArrowLeft") {
+                          event.preventDefault();
+                          moveSelectedText(-distance, 0);
+                        } else if (event.key === "ArrowRight") {
+                          event.preventDefault();
+                          moveSelectedText(distance, 0);
+                        } else if (event.key === "ArrowUp") {
+                          event.preventDefault();
+                          moveSelectedText(0, -distance);
+                        } else if (event.key === "ArrowDown") {
+                          event.preventDefault();
+                          moveSelectedText(0, distance);
+                        }
+                      }}
                       onChange={(event) =>
                         updateFreeText(item.id, event.target.value)
                       }
@@ -667,7 +845,7 @@ export default function PdfEditorPage() {
                           item.fontFamily === "Noto Sans Arabic"
                             ? '"Noto Sans Arabic", Arial, Tahoma, sans-serif'
                             : "Helvetica, Arial, sans-serif",
-                        direction: item.align === "right" ? "rtl" : "ltr",
+                        direction: item.direction,
                         textAlign: item.align,
                         color: item.color,
                         opacity: item.opacity / 100,

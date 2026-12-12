@@ -6,6 +6,7 @@ import {
   FileText,
   LoaderCircle,
   RotateCcw,
+  Type,
   UploadCloud,
 } from "lucide-react";
 import fontkit from "@pdf-lib/fontkit";
@@ -25,256 +26,19 @@ const MAX_PAGE_WIDTH = 840;
 const ARABIC_TEXT = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/u;
 const PDF_FIELD_FONT_SIZE = 12;
 
-type PdfField = {
-  id: string;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  pdfX: number;
-  pdfY: number;
-  pdfWidth: number;
-  pdfHeight: number;
-  value: string;
-};
-
 type PdfEditorPage = {
   number: number;
   page: PDFPageProxy;
   viewport: PageViewport;
-  fields: PdfField[];
 };
 
-type PdfJsModule = typeof import("pdfjs-dist");
-
-function multiplyTransforms(
-  first: number[],
-  second: number[],
-): number[] {
-  return [
-    first[0] * second[0] + first[2] * second[1],
-    first[1] * second[0] + first[3] * second[1],
-    first[0] * second[2] + first[2] * second[3],
-    first[1] * second[2] + first[3] * second[3],
-    first[0] * second[4] + first[2] * second[5] + first[4],
-    first[1] * second[4] + first[3] * second[5] + first[5],
-  ];
-}
-
-function transformPoint(
-  transform: number[],
-  x: number,
-  y: number,
-): [number, number] {
-  return [
-    transform[0] * x + transform[2] * y + transform[4],
-    transform[1] * x + transform[3] * y + transform[5],
-  ];
-}
-
-function detectFormRectangles(
-  page: PDFPageProxy,
-  viewport: PageViewport,
-  operatorConstants: PdfJsModule["OPS"],
-): Promise<PdfField[]> {
-  const operatorListPromise = page.getOperatorList();
-
-  return operatorListPromise.then((operatorList) => {
-    const rectangles: PdfField[] = [];
-    const seen = new Set<string>();
-    const transforms = [[1, 0, 0, 1, 0, 0]];
-    const argumentCounts = new Map<number, number>([
-      [operatorConstants.moveTo, 2],
-      [operatorConstants.lineTo, 2],
-      [operatorConstants.curveTo, 6],
-      [operatorConstants.curveTo2, 4],
-      [operatorConstants.curveTo3, 4],
-      [operatorConstants.closePath, 0],
-      [operatorConstants.rectangle, 4],
-    ]);
-
-    const addRectangle = (points: [number, number][]) => {
-      const corners =
-        points.length === 5 &&
-        Math.hypot(
-          points[0][0] - points[4][0],
-          points[0][1] - points[4][1],
-        ) < 0.01
-          ? points.slice(0, 4)
-          : points;
-      if (corners.length !== 4) return;
-
-      const edgeA = [
-        corners[1][0] - corners[0][0],
-        corners[1][1] - corners[0][1],
-      ];
-      const edgeB = [
-        corners[2][0] - corners[1][0],
-        corners[2][1] - corners[1][1],
-      ];
-      const edgeC = [
-        corners[3][0] - corners[2][0],
-        corners[3][1] - corners[2][1],
-      ];
-      const edgeD = [
-        corners[0][0] - corners[3][0],
-        corners[0][1] - corners[3][1],
-      ];
-      const edgeWidth = Math.hypot(edgeA[0], edgeA[1]);
-      const edgeHeight = Math.hypot(edgeB[0], edgeB[1]);
-      const oppositeWidth = Math.hypot(edgeC[0], edgeC[1]);
-      const oppositeHeight = Math.hypot(edgeD[0], edgeD[1]);
-      const perpendicular =
-        Math.abs(edgeA[0] * edgeB[0] + edgeA[1] * edgeB[1]) <=
-        edgeWidth * edgeHeight * 0.02;
-
-      if (
-        !perpendicular ||
-        Math.abs(edgeWidth - oppositeWidth) > 0.5 ||
-        Math.abs(edgeHeight - oppositeHeight) > 0.5
-      ) {
-        return;
-      }
-
-      const pdfWidth = Math.max(edgeWidth, edgeHeight);
-      const pdfHeight = Math.min(edgeWidth, edgeHeight);
-      if (
-        pdfWidth < 50 ||
-        pdfWidth > 520 ||
-        pdfHeight < 12 ||
-        pdfHeight > 50
-      ) {
-        return;
-      }
-
-      const viewportPoints = corners.map(([pointX, pointY]) =>
-        viewport.convertToViewportPoint(pointX, pointY),
-      );
-      const left = Math.min(...viewportPoints.map(([pointX]) => pointX));
-      const top = Math.min(...viewportPoints.map(([, pointY]) => pointY));
-      const right = Math.max(...viewportPoints.map(([pointX]) => pointX));
-      const bottom = Math.max(...viewportPoints.map(([, pointY]) => pointY));
-      const pdfPoints = viewportPoints.map(([pointX, pointY]) =>
-        viewport.convertToPdfPoint(pointX, pointY),
-      );
-      const pdfXs = pdfPoints.map(([pointX]) => pointX);
-      const pdfYs = pdfPoints.map(([, pointY]) => pointY);
-      const pdfX = Math.min(...pdfXs);
-      const pdfY = Math.min(...pdfYs);
-      const pdfRight = Math.max(...pdfXs);
-      const pdfTop = Math.max(...pdfYs);
-      const key = [
-        pdfX.toFixed(2),
-        pdfY.toFixed(2),
-        pdfRight.toFixed(2),
-        pdfTop.toFixed(2),
-      ].join(":");
-
-      if (seen.has(key)) return;
-      seen.add(key);
-      rectangles.push({
-        id: key,
-        left,
-        top,
-        width: right - left,
-        height: bottom - top,
-        pdfX,
-        pdfY,
-        pdfWidth: pdfRight - pdfX,
-        pdfHeight: pdfTop - pdfY,
-        value: "",
-      });
-    };
-
-    for (let index = 0; index < operatorList.fnArray.length; index += 1) {
-      const operation = operatorList.fnArray[index];
-      const args = operatorList.argsArray[index];
-
-      if (operation === operatorConstants.save) {
-        transforms.push([...transforms[transforms.length - 1]]);
-      } else if (operation === operatorConstants.restore) {
-        if (transforms.length > 1) transforms.pop();
-      } else if (
-        operation === operatorConstants.transform &&
-        Array.isArray(args) &&
-        args.length >= 6
-      ) {
-        const current = transforms[transforms.length - 1];
-        transforms[transforms.length - 1] = multiplyTransforms(
-          current,
-          args.slice(0, 6) as number[],
-        );
-      } else if (
-        operation === operatorConstants.constructPath &&
-        Array.isArray(args) &&
-        Array.isArray(args[0]) &&
-        Array.isArray(args[1])
-      ) {
-        const pathOperations = args[0] as number[];
-        const pathArguments = args[1] as number[];
-        const transform = transforms[transforms.length - 1];
-        let argumentIndex = 0;
-        let pathPoints: [number, number][] = [];
-        let pathIsRectangular = true;
-
-        for (const pathOperation of pathOperations) {
-          const argumentCount = argumentCounts.get(pathOperation);
-          if (argumentCount === undefined) break;
-
-          if (pathOperation === operatorConstants.rectangle) {
-            const [x, y, width, height] = pathArguments.slice(
-              argumentIndex,
-              argumentIndex + 4,
-            );
-            argumentIndex += 4;
-            if (
-              Number.isFinite(x) &&
-              Number.isFinite(y) &&
-              Number.isFinite(width) &&
-              Number.isFinite(height)
-            ) {
-              addRectangle([
-                transformPoint(transform, x, y),
-                transformPoint(transform, x + width, y),
-                transformPoint(transform, x + width, y + height),
-                transformPoint(transform, x, y + height),
-              ]);
-            }
-            pathPoints = [];
-            pathIsRectangular = true;
-            continue;
-          }
-
-          if (pathOperation === operatorConstants.moveTo) {
-            const [x, y] = pathArguments.slice(
-              argumentIndex,
-              argumentIndex + 2,
-            );
-            pathPoints = [transformPoint(transform, x, y)];
-            pathIsRectangular = true;
-          } else if (pathOperation === operatorConstants.lineTo) {
-            const [x, y] = pathArguments.slice(
-              argumentIndex,
-              argumentIndex + 2,
-            );
-            if (pathPoints.length > 0) {
-              pathPoints.push(transformPoint(transform, x, y));
-            }
-          } else if (pathOperation === operatorConstants.closePath) {
-            if (pathIsRectangular) addRectangle(pathPoints);
-            pathPoints = [];
-          } else {
-            pathIsRectangular = false;
-          }
-
-          argumentIndex += argumentCount;
-        }
-      }
-    }
-
-    return rectangles;
-  });
-}
+type FreeTextItem = {
+  id: string;
+  pageNumber: number;
+  left: number;
+  top: number;
+  value: string;
+};
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
@@ -293,7 +57,8 @@ export default function PdfEditorPage() {
   const [pages, setPages] = useState<PdfEditorPage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [showFields, setShowFields] = useState(true);
+  const [isAddTextMode, setIsAddTextMode] = useState(false);
+  const [freeTextItems, setFreeTextItems] = useState<FreeTextItem[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -357,25 +122,44 @@ export default function PdfEditorPage() {
     return () => renderTasks.forEach((task) => task.cancel());
   }, [pages.length]);
 
-  const updateField = (
+  const addFreeText = (
     pageNumber: number,
-    fieldId: string,
-    value: string,
+    pageInfo: PdfEditorPage,
+    event: React.MouseEvent<HTMLDivElement>,
   ) => {
-    setPages((currentPages) => {
-      const updatedPages = currentPages.map((page) =>
-        page.number !== pageNumber
-          ? page
-          : {
-              ...page,
-              fields: page.fields.map((field) =>
-                field.id === fieldId ? { ...field, value } : field,
-              ),
-            },
-      );
-      pagesRef.current = updatedPages;
-      return updatedPages;
-    });
+    if (!isAddTextMode) return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const left = Math.max(
+      0,
+      Math.min(
+        pageInfo.viewport.width - 220,
+        ((event.clientX - bounds.left) / bounds.width) * pageInfo.viewport.width,
+      ),
+    );
+    const top = Math.max(
+      0,
+      Math.min(
+        pageInfo.viewport.height - 28,
+        ((event.clientY - bounds.top) / bounds.height) * pageInfo.viewport.height,
+      ),
+    );
+    const item: FreeTextItem = {
+      id: `${pageNumber}-${Date.now()}-${freeTextItems.length}`,
+      pageNumber,
+      left,
+      top,
+      value: "",
+    };
+    setFreeTextItems((current) => [...current, item]);
+  };
+
+  const updateFreeText = (itemId: string, value: string) => {
+    setFreeTextItems((current) =>
+      current.map((item) =>
+        item.id === itemId ? { ...item, value } : item,
+      ),
+    );
   };
 
   const loadPdf = async (selectedFile: File) => {
@@ -386,7 +170,8 @@ export default function PdfEditorPage() {
     setErrorMessage(null);
     setStatusMessage(null);
     setIsLoading(true);
-    setShowFields(true);
+    setIsAddTextMode(false);
+    setFreeTextItems([]);
 
     try {
       await pdfDocumentRef.current?.destroy();
@@ -423,11 +208,10 @@ export default function PdfEditorPage() {
         const baseViewport = page.getViewport({ scale: 1 });
         const scale = Math.min(1, MAX_PAGE_WIDTH / baseViewport.width);
         const viewport = page.getViewport({ scale });
-        const fields = await detectFormRectangles(page, viewport, pdfjs.OPS);
 
         if (currentUploadId !== uploadIdRef.current) return;
 
-        loadedPages.push({ number: pageNumber, page, viewport, fields });
+        loadedPages.push({ number: pageNumber, page, viewport });
         const nextPages = [...loadedPages];
         pagesRef.current = nextPages;
         setPages(nextPages);
@@ -490,31 +274,41 @@ export default function PdfEditorPage() {
 
       for (const pageInfo of pages) {
         const outputPage = outputPages[pageInfo.number - 1];
+        const pageTextItems = freeTextItems.filter(
+          (item) => item.pageNumber === pageInfo.number,
+        );
 
-        for (const field of pageInfo.fields) {
-          const text = field.value.trim();
-          if (!text) continue;
+        for (const item of pageTextItems) {
+          const lines = item.value.split(/\r?\n/);
+          for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+            const text = lines[lineIndex].trim();
+            if (!text) continue;
 
-          const hasArabic = ARABIC_TEXT.test(text);
-          const displayText = hasArabic
-            ? ArabicReshaper.convertArabic(text)
-            : text;
-          const textWidth = arabicFont.widthOfTextAtSize(
-            displayText,
-            PDF_FIELD_FONT_SIZE,
-          );
-          const availableWidth = Math.max(1, field.pdfWidth - 6);
-          const x = hasArabic
-            ? field.pdfX + field.pdfWidth - 3 - Math.min(textWidth, availableWidth)
-            : field.pdfX + 3;
+            const hasArabic = ARABIC_TEXT.test(text);
+            const displayText = hasArabic
+              ? ArabicReshaper.convertArabic(text)
+              : text;
+            const textWidth = arabicFont.widthOfTextAtSize(
+              displayText,
+              PDF_FIELD_FONT_SIZE,
+            );
+            const scaleX = outputPage.getWidth() / pageInfo.viewport.width;
+            const scaleY = outputPage.getHeight() / pageInfo.viewport.height;
+            const x = hasArabic
+              ? item.left * scaleX + 220 * scaleX - textWidth
+              : item.left * scaleX;
+            const y =
+              outputPage.getHeight() -
+              (item.top + 12 + lineIndex * 16) * scaleY;
 
-          outputPage.drawText(displayText, {
-            x,
-            y: field.pdfY + (field.pdfHeight - PDF_FIELD_FONT_SIZE) / 2,
-            size: PDF_FIELD_FONT_SIZE,
-            font: arabicFont,
-            color: rgb(0, 0, 0),
-          });
+            outputPage.drawText(displayText, {
+              x: Math.max(0, x),
+              y: Math.max(0, y),
+              size: PDF_FIELD_FONT_SIZE,
+              font: arabicFont,
+              color: rgb(0, 0, 0),
+            });
+          }
         }
       }
 
@@ -552,6 +346,7 @@ export default function PdfEditorPage() {
     setFile(null);
     pagesRef.current = [];
     setPages([]);
+    setFreeTextItems([]);
     setIsLoading(false);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -566,14 +361,13 @@ export default function PdfEditorPage() {
         <header className="mb-8 text-center">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-200">
             <FileText aria-hidden="true" className="h-4 w-4" />
-            تعبئة نماذج PDF
+            إضافة نص فوق PDF
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
             تعديل PDF
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-            ارفع ملفك، واكتب مباشرةً في مربعات النموذج المكتشفة. تبقى صفحات
-            المستند وأبعادها الأصلية كما هي.
+            ارفع ملف PDF وافتحه للمعاينة، ثم فعّل إضافة النص وانقر فوق المكان المطلوب.
           </p>
         </header>
 
@@ -603,14 +397,18 @@ export default function PdfEditorPage() {
             <>
               <button
                 type="button"
-                onClick={() => setShowFields((shown) => !shown)}
+                onClick={() => setIsAddTextMode((enabled) => !enabled)}
                 className={`min-h-11 rounded-xl border px-4 py-3 text-sm font-bold transition ${
-                  showFields
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                  isAddTextMode
+                    ? "border-blue-500/50 bg-blue-500/20 text-blue-100"
                     : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
                 }`}
+                aria-pressed={isAddTextMode}
               >
-                {showFields ? "إخفاء مربعات الكتابة" : "تفعيل مربعات الكتابة تلقائياً"}
+                <span className="inline-flex items-center gap-2">
+                  <Type aria-hidden="true" className="h-4 w-4" />
+                  إضافة نص
+                </span>
               </button>
               <button
                 type="button"
@@ -708,7 +506,9 @@ export default function PdfEditorPage() {
                 className="relative mx-auto overflow-hidden bg-white"
                 style={{
                   aspectRatio: `${pageInfo.viewport.width} / ${pageInfo.viewport.height}`,
+                  cursor: isAddTextMode ? "text" : "default",
                 }}
+                onClick={(event) => addFreeText(pageInfo.number, pageInfo, event)}
               >
                 <canvas
                   ref={(element) => {
@@ -717,50 +517,42 @@ export default function PdfEditorPage() {
                   className="pointer-events-none"
                   aria-label={`معاينة الصفحة ${pageInfo.number}`}
                 />
-                {showFields && (
-                  <div className="pointer-events-auto absolute inset-0 z-20">
-                    {pageInfo.fields.map((field) => (
-                    <input
-                      key={field.id}
-                      type="text"
-                      value={field.value}
+                {freeTextItems
+                  .filter((item) => item.pageNumber === pageInfo.number)
+                  .map((item) => (
+                    <textarea
+                      key={item.id}
+                      value={item.value}
                       dir="rtl"
                       lang="ar"
-                      disabled={false}
-                      readOnly={false}
-                      tabIndex={0}
-                      aria-label={`حقل كتابة في الصفحة ${pageInfo.number}`}
-                      onClick={(event) => event.currentTarget.focus()}
+                      autoFocus
+                      rows={1}
+                      aria-label={`نص حر في الصفحة ${pageInfo.number}`}
+                      onClick={(event) => event.stopPropagation()}
                       onChange={(event) =>
-                        updateField(
-                          pageInfo.number,
-                          field.id,
-                          event.target.value,
-                        )
+                        updateFreeText(item.id, event.target.value)
                       }
-                      className="absolute box-border cursor-text rounded-sm border border-transparent bg-white/80 px-1 text-[12px] leading-none text-black outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/60 hover:border-blue-400/70"
+                      className="absolute z-20 resize-none border-0 bg-transparent p-0 text-black shadow-none outline-none ring-0"
                       style={{
-                        left: `${(field.left / pageInfo.viewport.width) * 100}%`,
-                        top: `${(field.top / pageInfo.viewport.height) * 100}%`,
-                        width: `${(field.width / pageInfo.viewport.width) * 100}%`,
-                        height: `${(field.height / pageInfo.viewport.height) * 100}%`,
+                        left: `${(item.left / pageInfo.viewport.width) * 100}%`,
+                        top: `${(item.top / pageInfo.viewport.height) * 100}%`,
+                        width: "220px",
+                        minHeight: "24px",
                         fontSize: `${PDF_FIELD_FONT_SIZE}px`,
-                        fontFamily: '"Noto Sans Arabic", Arial, Tahoma, sans-serif',
+                        lineHeight: "16px",
+                        fontFamily:
+                          '"Noto Sans Arabic", Arial, Tahoma, sans-serif',
                         direction: "rtl",
                         textAlign: "right",
+                        border: "none",
+                        boxShadow: "none",
                       }}
                     />
-                    ))}
-                  </div>
-                )}
+                  ))}
               </div>
               <div className="flex justify-between px-1 pt-2 text-[11px] text-slate-400">
                 <span>صفحة {pageInfo.number}</span>
-                <span>
-                  {showFields
-                    ? `${pageInfo.fields.length} مربعات مكتشفة`
-                    : "اكتمل عرض الصفحة"}
-                </span>
+                <span>{isAddTextMode ? "النقر يضيف نصاً حراً" : "اكتمل عرض الصفحة"}</span>
               </div>
             </section>
           ))}

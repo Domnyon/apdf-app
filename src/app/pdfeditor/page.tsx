@@ -23,6 +23,8 @@ import {
   RotateCcw,
   Type,
   UploadCloud,
+  Bold,
+  X,
 } from "lucide-react";
 import fontkit from "@pdf-lib/fontkit";
 import {
@@ -54,6 +56,7 @@ type FreeTextItem = {
   left: number;
   top: number;
   value: string;
+  isBold: boolean;
   fontSize: number;
   fontFamily: "Noto Sans Arabic" | "Helvetica";
   color: string;
@@ -125,6 +128,15 @@ export default function PdfEditorPage() {
   const [textSize, setTextSize] = useState(PDF_FIELD_FONT_SIZE);
   const [textDirection, setTextDirection] = useState<"rtl" | "ltr">("rtl");
   const [textAlign, setTextAlign] = useState<"right" | "center" | "left">("right");
+  const [showTextInputModal, setShowTextInputModal] = useState(false);
+  const [rawText, setRawText] = useState("");
+  const [isBoldText, setIsBoldText] = useState(true);
+  const [editingTextItemId, setEditingTextItemId] = useState<string | null>(null);
+  const [pendingTextPosition, setPendingTextPosition] = useState<{
+    pageNumber: number;
+    left: number;
+    top: number;
+  } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -222,23 +234,102 @@ export default function PdfEditorPage() {
         ((event.clientY - bounds.top) / bounds.height) * pageInfo.viewport.height,
       ),
     );
-    const item: FreeTextItem = {
-      id: `${pageNumber}-${Date.now()}-${freeTextItems.length}`,
-      pageNumber,
-      left,
-      top,
-      value: "",
-      fontSize: textSize,
-      fontFamily: textFont,
-      color: textColor,
-      opacity: textOpacity,
-      direction: textDirection,
-      align: textAlign,
-    };
-    setUndoItems((current) => [...current, freeTextItems]);
-    setRedoItems([]);
-    setFreeTextItems((current) => [...current, item]);
-    setSelectedTextId(item.id);
+    setEditingTextItemId(null);
+    setRawText("");
+    setPendingTextPosition({ pageNumber, left, top });
+    setShowTextInputModal(true);
+  };
+
+  const beginTextPlacement = () => {
+    if (isAddTextMode) {
+      setIsAddTextMode(false);
+      setPendingTextPosition(null);
+      setShowTextInputModal(false);
+      setEditingTextItemId(null);
+      setRawText("");
+      return;
+    }
+
+    setEditingTextItemId(null);
+    setRawText("");
+    setIsBoldText(true);
+    setSelectedTextId(null);
+    setPendingTextPosition(null);
+    setShowTextInputModal(false);
+    setIsAddTextMode(true);
+  };
+
+  const beginTextEdit = (item: FreeTextItem) => {
+    setEditingTextItemId(item.id);
+    setRawText(item.value);
+    setTextFont(item.fontFamily);
+    setTextColor(item.color);
+    setTextOpacity(item.opacity);
+    setTextSize(item.fontSize);
+    setTextDirection(item.direction);
+    setTextAlign(item.align);
+    setIsBoldText(item.isBold);
+    setPendingTextPosition(null);
+    setShowTextInputModal(true);
+  };
+
+  const handleConfirmTextInsert = () => {
+    if (!rawText.trim()) return;
+
+    if (editingTextItemId) {
+      setUndoItems((history) => [...history, freeTextItems]);
+      setRedoItems([]);
+      setFreeTextItems((current) =>
+        current.map((item) =>
+          item.id === editingTextItemId
+            ? {
+                ...item,
+                value: rawText,
+                isBold: isBoldText,
+                fontFamily: textFont,
+                color: textColor,
+                opacity: textOpacity,
+                fontSize: textSize,
+                direction: textDirection,
+                align: textAlign,
+              }
+            : item,
+        ),
+      );
+      setSelectedTextId(editingTextItemId);
+    } else if (pendingTextPosition) {
+      const item: FreeTextItem = {
+        id: `${pendingTextPosition.pageNumber}-${Date.now()}-${freeTextItems.length}`,
+        pageNumber: pendingTextPosition.pageNumber,
+        left: pendingTextPosition.left,
+        top: pendingTextPosition.top,
+        value: rawText,
+        isBold: isBoldText,
+        fontSize: textSize,
+        fontFamily: textFont,
+        color: textColor,
+        opacity: textOpacity,
+        direction: textDirection,
+        align: textAlign,
+      };
+      setUndoItems((history) => [...history, freeTextItems]);
+      setRedoItems([]);
+      setFreeTextItems((current) => [...current, item]);
+      setSelectedTextId(item.id);
+    }
+
+    setRawText("");
+    setPendingTextPosition(null);
+    setShowTextInputModal(false);
+    setEditingTextItemId(null);
+    setIsAddTextMode(false);
+  };
+
+  const closeTextModal = () => {
+    setShowTextInputModal(false);
+    setEditingTextItemId(null);
+    setRawText("");
+    setPendingTextPosition(null);
   };
 
   const updateFreeText = (itemId: string, value: string) => {
@@ -313,9 +404,13 @@ export default function PdfEditorPage() {
     setErrorMessage(null);
     setStatusMessage(null);
     setIsLoading(true);
-    setIsAddTextMode(false);
     setFreeTextItems([]);
     setSelectedTextId(null);
+    setIsAddTextMode(false);
+    setShowTextInputModal(false);
+    setEditingTextItemId(null);
+    setPendingTextPosition(null);
+    setRawText("");
 
     try {
       await pdfDocumentRef.current?.destroy();
@@ -511,6 +606,11 @@ export default function PdfEditorPage() {
     setPages([]);
     setFreeTextItems([]);
     setSelectedTextId(null);
+    setIsAddTextMode(false);
+    setShowTextInputModal(false);
+    setEditingTextItemId(null);
+    setPendingTextPosition(null);
+    setRawText("");
     setIsLoading(false);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -550,7 +650,7 @@ export default function PdfEditorPage() {
                   <ToolbarButton label="إضافة صفحات" icon={<Files className="h-4 w-4" />} onClick={() => fileInputRef.current?.click()} />
                   <ToolbarButton label="تراجع" icon={<Undo2 className="h-4 w-4" />} onClick={undo} disabled={undoItems.length === 0} />
                   <ToolbarButton label="إعادة" icon={<Redo2 className="h-4 w-4" />} onClick={redo} disabled={redoItems.length === 0} />
-                  <ToolbarButton label="إضافة نص" icon={<Type className="h-4 w-4" />} active={isAddTextMode} onClick={() => setIsAddTextMode((enabled) => !enabled)} />
+                  <ToolbarButton label="إضافة نص" icon={<Type className="h-4 w-4" />} active={isAddTextMode} onClick={beginTextPlacement} />
                   <ToolbarButton label="وقّع" icon={<PenLine className="h-4 w-4" />} disabled />
                   <ToolbarButton label="رسم" icon={<Brush className="h-4 w-4" />} disabled />
                   <ToolbarButton label="خط" icon={<PenLine className="h-4 w-4" />} disabled />
@@ -650,6 +750,111 @@ export default function PdfEditorPage() {
                   <div className="mr-auto flex items-center gap-1">
                     <ToolbarButton label="إحضار للأمام" icon={<ArrowUpToLine className="h-4 w-4" />} disabled />
                     <ToolbarButton label="إرسال للخلف" icon={<ArrowDownToLine className="h-4 w-4" />} disabled />
+                  </div>
+                </div>
+              )}
+
+              {isAddTextMode && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/40 bg-blue-950/40 p-3 text-sm">
+                  <span className="font-bold text-blue-100">
+                    المس أو انقر على المكان المطلوب في المستند لوضع النص
+                  </span>
+                  <button
+                    type="button"
+                    onClick={beginTextPlacement}
+                    className="rounded-lg p-1.5 text-blue-200 hover:bg-blue-900/60"
+                    aria-label="إلغاء وضع النص"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
+              {showTextInputModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+                  <div className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                      <span className="flex items-center gap-1.5 text-sm font-bold text-white">
+                        <Type className="h-4 w-4 text-blue-400" />
+                        {editingTextItemId ? "تعديل النص" : "إضافة نص جديد"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={closeTextModal}
+                        className="text-slate-400 hover:text-white"
+                        aria-label="إغلاق"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      autoFocus
+                      placeholder="اكتب النص هنا..."
+                      value={rawText}
+                      dir={textDirection}
+                      onChange={(event) => setRawText(event.target.value)}
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-right text-sm text-white focus:border-blue-500 focus:outline-none"
+                    />
+
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-bold text-slate-400">اللون:</span>
+                        <div className="mt-1 flex items-center gap-2">
+                          {[
+                            { color: "#111827", label: "أسود" },
+                            { color: "#1e40af", label: "أزرق" },
+                            { color: "#b91c1c", label: "أحمر" },
+                            { color: "#ffffff", label: "أبيض" },
+                          ].map((option) => (
+                            <button
+                              key={option.color}
+                              type="button"
+                              onClick={() => setTextColor(option.color)}
+                              style={{ backgroundColor: option.color }}
+                              className={`h-7 w-7 rounded-full border-2 transition ${
+                                textColor.toLowerCase() === option.color
+                                  ? "scale-110 border-blue-400 shadow-md"
+                                  : "border-slate-600"
+                              }`}
+                              title={option.label}
+                            />
+                          ))}
+                          <input
+                            type="color"
+                            value={textColor}
+                            onChange={(event) => setTextColor(event.target.value)}
+                            className="h-7 w-7 cursor-pointer border-0 bg-transparent"
+                            title="لون مخصص"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-center space-y-1">
+                        <span className="text-[11px] font-bold text-slate-400">السمك:</span>
+                        <button
+                          type="button"
+                          onClick={() => setIsBoldText((bold) => !bold)}
+                          className={`flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                            isBoldText
+                              ? "border-blue-500 bg-blue-600 text-white"
+                              : "border-slate-700 bg-slate-950 text-slate-400"
+                          }`}
+                        >
+                          <Bold className="h-3.5 w-3.5" /> سميك
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleConfirmTextInsert}
+                      disabled={!rawText.trim()}
+                      className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white transition hover:bg-blue-500 disabled:opacity-40"
+                    >
+                      {editingTextItemId ? "حفظ التعديلات" : "إدراج النص على المستند"}
+                    </button>
                   </div>
                 </div>
               )}
@@ -761,6 +966,10 @@ export default function PdfEditorPage() {
                         event.stopPropagation();
                         setSelectedTextId(item.id);
                       }}
+                      onDoubleClick={(event) => {
+                        event.stopPropagation();
+                        beginTextEdit(item);
+                      }}
                       onFocus={() => setSelectedTextId(item.id)}
                       onPointerDown={(event) => {
                         event.stopPropagation();
@@ -843,6 +1052,7 @@ export default function PdfEditorPage() {
                           item.fontFamily === "Noto Sans Arabic"
                             ? '"Noto Sans Arabic", Arial, Tahoma, sans-serif'
                             : "Helvetica, Arial, sans-serif",
+                        fontWeight: item.isBold ? 900 : 400,
                         direction: item.direction,
                         textAlign: item.align,
                         color: item.color,

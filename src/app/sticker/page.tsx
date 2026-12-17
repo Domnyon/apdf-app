@@ -54,6 +54,58 @@ function parseColoredLine(line: string, defaultColor: string): ColoredToken[] {
   return tokens.length > 0 ? tokens : [{ text: line, color: defaultColor }];
 }
 
+// يقص الحواف الشفافة الزائدة ويكبّر المحتوى لملء مساحة 512×512 بحجم أكبر وواضح
+function trimAndMaximizeCanvas(canvas: HTMLCanvasElement, padding = 12) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+
+  const { width, height } = canvas;
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const data = imgData.data;
+
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = data[(y * width + x) * 4 + 3];
+      if (alpha > 10) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX <= minX || maxY <= minY) return;
+
+  const cropW = maxX - minX + 1;
+  const cropH = maxY - minY + 1;
+
+  const tempCanvas = document.createElement("canvas");
+  tempCanvas.width = cropW;
+  tempCanvas.height = cropH;
+  const tempCtx = tempCanvas.getContext("2d");
+  if (!tempCtx) return;
+
+  tempCtx.drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+  const availW = width - padding * 2;
+  const availH = height - padding * 2;
+  const scale = Math.min(availW / cropW, availH / cropH);
+
+  const newW = cropW * scale;
+  const newH = cropH * scale;
+  const destX = (width - newW) / 2;
+  const destY = (height - newH) / 2;
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.drawImage(tempCanvas, 0, 0, cropW, cropH, destX, destY, newW, newH);
+}
+
 export default function StickerPage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -63,9 +115,10 @@ export default function StickerPage() {
   const [defaultFillColor, setDefaultFillColor] = useState<string>("#ffffff");
   const [activeInsertColor, setActiveInsertColor] = useState<string>("#facc15");
   const [strokeColor, setStrokeColor] = useState<string>("#000000");
-  const [fontSize, setFontSize] = useState<number>(110);
+  const [fontSize, setFontSize] = useState<number>(120);
   const [strokeWidth, setStrokeWidth] = useState<number>(10);
   const [autoFit, setAutoFit] = useState<boolean>(true);
+  const [maximizeFill, setMaximizeFill] = useState<boolean>(true);
 
   const [shape, setShape] = useState<StickerShape>("none");
   const [shapeColor, setShapeColor] = useState<string>("#1e293b");
@@ -120,8 +173,8 @@ export default function StickerPage() {
       if (!text.trim()) return;
 
       const rawLines = text.split("\n");
-      const maxAllowedWidth = 484;
-      const maxAllowedHeight = 460;
+      const maxAllowedWidth = 488;
+      const maxAllowedHeight = 470;
 
       let computedFontSize = fontSize;
 
@@ -129,7 +182,7 @@ export default function StickerPage() {
         let size = 220;
         while (size > 20) {
           ctx.font = `900 ${size}px system-ui, -apple-system, "Segoe UI", Tahoma, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-          const lineHeight = size * 1.12;
+          const lineHeight = size * 1.1;
           const totalHeight = rawLines.length * lineHeight;
           const widestLine = Math.max(
             ...rawLines.map((rawLine) => {
@@ -155,7 +208,7 @@ export default function StickerPage() {
       ctx.miterLimit = 2;
       ctx.font = `900 ${computedFontSize}px system-ui, -apple-system, "Segoe UI", Tahoma, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
 
-      const lineHeight = computedFontSize * 1.12;
+      const lineHeight = computedFontSize * 1.1;
       const startY = canvas.height / 2 - ((rawLines.length - 1) * lineHeight) / 2;
 
       rawLines.forEach((rawLine, lineIdx) => {
@@ -173,6 +226,10 @@ export default function StickerPage() {
       });
 
       ctx.restore();
+
+      if (maximizeFill && shape === "none") {
+        trimAndMaximizeCanvas(canvas, 10);
+      }
       return;
     }
 
@@ -205,6 +262,10 @@ export default function StickerPage() {
         }
 
         ctx.putImageData(imgData, 0, 0);
+
+        if (maximizeFill) {
+          trimAndMaximizeCanvas(canvas, 10);
+        }
       };
       img.src = imageSrc;
     }
@@ -216,6 +277,7 @@ export default function StickerPage() {
     fontSize,
     strokeWidth,
     autoFit,
+    maximizeFill,
     shape,
     shapeColor,
     imageSrc,
@@ -252,7 +314,7 @@ export default function StickerPage() {
       <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-xl">
         <h1 className="text-xl font-bold text-center mb-1">صانع ملصقات واتساب بدون خلفية</h1>
         <p className="text-xs text-slate-400 text-center mb-5">
-          نص عربي سليم داخل إطار 512×512 مع ضبط تلقائي لعدم خروج الكلمات
+          قصّ الفراغات الشفافة وتكبير الملصق لملء مساحة 512×512 بوضوح عالٍ
         </p>
 
         <div className="grid grid-cols-2 gap-2 mb-5">
@@ -306,15 +368,27 @@ export default function StickerPage() {
               className="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white text-right focus:outline-none focus:border-emerald-500"
             />
 
-            <label className="flex items-center justify-between text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800 cursor-pointer">
-              <span>ضبط حجم الخط تلقائياً ليبقى داخل الإطار</span>
-              <input
-                type="checkbox"
-                checked={autoFit}
-                onChange={(e) => setAutoFit(e.target.checked)}
-                className="accent-emerald-500 w-4 h-4"
-              />
-            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="flex items-center justify-between text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800 cursor-pointer">
+                <span>ضبط حجم الخط تلقائياً</span>
+                <input
+                  type="checkbox"
+                  checked={autoFit}
+                  onChange={(e) => setAutoFit(e.target.checked)}
+                  className="accent-emerald-500 w-4 h-4"
+                />
+              </label>
+
+              <label className="flex items-center justify-between text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800 cursor-pointer">
+                <span>تكبير لملء الإطار</span>
+                <input
+                  type="checkbox"
+                  checked={maximizeFill}
+                  onChange={(e) => setMaximizeFill(e.target.checked)}
+                  className="accent-emerald-500 w-4 h-4"
+                />
+              </label>
+            </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
@@ -476,6 +550,16 @@ export default function StickerPage() {
               className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:text-white"
             />
 
+            <label className="flex items-center justify-between text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <span>قصّ الفراغات وتكبير العنصر لملء الإطار</span>
+              <input
+                type="checkbox"
+                checked={maximizeFill}
+                onChange={(e) => setMaximizeFill(e.target.checked)}
+                className="accent-emerald-500 w-4 h-4"
+              />
+            </label>
+
             <div className="flex items-center justify-between text-sm">
               <span>لون الخلفية المراد إزالته:</span>
               <input
@@ -521,7 +605,7 @@ export default function StickerPage() {
         </div>
 
         <p className="mt-4 text-xs text-slate-400 leading-relaxed bg-slate-950/60 p-3 rounded-xl">
-          تم إصلاح خطأ `TypeScript` بتعريف `canvas` و`ctx` داخل `useEffect` بالكامل، مع إبقاء ضبط حجم الخط التلقائي.
+          خيار <strong>تكبير لملء الإطار</strong> يزيل المساحات الفارغة حول النص أو الصورة المفرغة ليقترب حجمها داخل واتساب من ملصقات الفوتوشوب.
         </p>
       </div>
     </main>

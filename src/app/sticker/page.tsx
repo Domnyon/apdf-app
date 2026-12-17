@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
 type TabMode = "text" | "image";
+type StickerShape = "none" | "pill" | "box" | "circle";
 
 interface ColoredToken {
   text: string;
@@ -18,6 +19,13 @@ const PRESET_COLORS = [
   "#c084fc",
 ];
 
+const EMOJI_CATEGORIES: Record<string, string[]> = {
+  "قلوب": ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "🩷", "🩵", "🩶"],
+  "نجوم وتفاعل": ["✨", "⭐", "🌟", "🔥", "💯", "🎉", "🎊", "👏", "🙌", "🤝", "👍", "🙏"],
+  "طبيعة وورود": ["🌸", "🌹", "🌺", "🌻", "🌷", "🌿", "🍀", "🌙", "☀️", "🌈", "☕", "🍵"],
+  "رموز وإشارات": ["✅", "✔️", "❗", "❓", "💬", "📌", "🎯", "🏆", "👑", "🎁", "💌", "🔔"],
+};
+
 function hexToRgb(hex: string) {
   const clean = hex.replace("#", "");
   return {
@@ -28,7 +36,6 @@ function hexToRgb(hex: string) {
 }
 
 function parseColoredLine(line: string, defaultColor: string): ColoredToken[] {
-  // يدعم الصيغة [#rrggbb] قبل الكلمة أو العبارة، مع الإبقاء على المسافات
   const regex = /(\[#[0-9a-fA-F]{6}\])/g;
   const parts = line.split(regex).filter(Boolean);
 
@@ -53,12 +60,17 @@ export default function StickerPage() {
   const [tab, setTab] = useState<TabMode>("text");
 
   // إعدادات الملصق النصي متعدد الألوان
-  const [text, setText] = useState<string>("[#facc15] صباح [#ffffff] الخير\n[#38bdf8] يا صديقي");
+  const [text, setText] = useState<string>("[#facc15] صباح [#38bdf8] الخير ✨");
   const [defaultFillColor, setDefaultFillColor] = useState<string>("#ffffff");
   const [activeInsertColor, setActiveInsertColor] = useState<string>("#facc15");
   const [strokeColor, setStrokeColor] = useState<string>("#000000");
   const [fontSize, setFontSize] = useState<number>(76);
   const [strokeWidth, setStrokeWidth] = useState<number>(10);
+
+  // أشكال ورموز إيموجي تحت قسم الألوان
+  const [shape, setShape] = useState<StickerShape>("none");
+  const [shapeColor, setShapeColor] = useState<string>("#1e293b");
+  const [emojiCategory, setEmojiCategory] = useState<string>("قلوب");
 
   // إعدادات إزالة خلفية الصورة
   const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -71,6 +83,10 @@ export default function StickerPage() {
     setText((prev) => (prev ? `${prev.trimEnd()} ${tag}` : tag));
   };
 
+  const appendEmoji = (emoji: string) => {
+    setText((prev) => (prev ? `${prev} ${emoji}` : emoji));
+  };
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -80,9 +96,32 @@ export default function StickerPage() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (tab === "text") {
+      if (shape === "pill") {
+        ctx.save();
+        ctx.fillStyle = shapeColor;
+        ctx.beginPath();
+        ctx.roundRect(36, 156, 440, 200, 100);
+        ctx.fill();
+        ctx.restore();
+      } else if (shape === "box") {
+        ctx.save();
+        ctx.fillStyle = shapeColor;
+        ctx.beginPath();
+        ctx.roundRect(48, 84, 416, 344, 48);
+        ctx.fill();
+        ctx.restore();
+      } else if (shape === "circle") {
+        ctx.save();
+        ctx.fillStyle = shapeColor;
+        ctx.beginPath();
+        ctx.arc(256, 256, 210, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       if (!text.trim()) return;
 
-      ctx.font = `bold ${fontSize}px system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif`;
+      ctx.font = `bold ${fontSize}px system-ui, -apple-system, "Segoe UI", Tahoma, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
       ctx.miterLimit = 2;
@@ -95,11 +134,9 @@ export default function StickerPage() {
         const y = startY + lineIdx * lineHeight;
         const tokens = parseColoredLine(rawLine, defaultFillColor);
 
-        // حساب عرض السطر كاملاً لتوسيطه بدقة
         const totalWidth = tokens.reduce((sum, t) => sum + ctx.measureText(t.text).width, 0);
         let currentX = canvas.width / 2 - totalWidth / 2;
 
-        // رسم الحدود أولاً لكل الأجزاء حتى لا تتداخل الحدود فوق الحروف المجاورة
         if (strokeWidth > 0) {
           let strokeX = currentX;
           ctx.strokeStyle = strokeColor;
@@ -110,7 +147,6 @@ export default function StickerPage() {
           }
         }
 
-        // رسم تعبئة كل جزء بلونه الخاص
         for (const token of tokens) {
           ctx.fillStyle = token.color;
           ctx.fillText(token.text, currentX, y);
@@ -159,6 +195,8 @@ export default function StickerPage() {
     strokeColor,
     fontSize,
     strokeWidth,
+    shape,
+    shapeColor,
     imageSrc,
     bgColor,
     tolerance,
@@ -193,7 +231,7 @@ export default function StickerPage() {
       <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-xl">
         <h1 className="text-xl font-bold text-center mb-1">صانع ملصقات واتساب بدون خلفية</h1>
         <p className="text-xs text-slate-400 text-center mb-5">
-          تحكم بألوان كل كلمة أو سطر داخل الجملة وصدّر الملصق 512×512 شفافاً
+          تحكم بألوان الجملة والأشكال والرموز التعبيرية وصدّر الملصق 512×512 شفافاً
         </p>
 
         {/* التبويبات */}
@@ -207,7 +245,7 @@ export default function StickerPage() {
                 : "bg-slate-800 text-slate-300 hover:bg-slate-700"
             }`}
           >
-            نص إلى ملصق
+            نص ورموز إلى ملصق
           </button>
           <button
             type="button"
@@ -238,21 +276,21 @@ export default function StickerPage() {
           />
         </div>
 
-        {/* لوحة النص */}
+        {/* لوحة النص والرموز والأشكال */}
         {tab === "text" ? (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="مثال: [#facc15] صباح [#38bdf8] الخير"
-              rows={3}
+              placeholder="اكتب رسالتك أو اختر رمزاً تعبيرياً..."
+              rows={2}
               className="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white focus:outline-none focus:border-emerald-500"
             />
 
-            {/* أزرار سريعة لإدراج لون للكلمة التالية */}
-            <div className="space-y-1.5">
+            {/* قسم الألوان */}
+            <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>إدراج لون للكلمة أو الجزء التالي:</span>
+                <span>إدراج لون للكلمة التالية:</span>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <span>لون مخصص:</span>
                   <input
@@ -275,33 +313,107 @@ export default function StickerPage() {
                   />
                 ))}
               </div>
+
+              <div className="flex items-center justify-between gap-4 text-sm pt-1">
+                <label className="flex items-center gap-2">
+                  <span>اللون الافتراضي:</span>
+                  <input
+                    type="color"
+                    value={defaultFillColor}
+                    onChange={(e) => setDefaultFillColor(e.target.value)}
+                    className="h-8 w-10 cursor-pointer rounded bg-transparent"
+                  />
+                </label>
+
+                <label className="flex items-center gap-2">
+                  <span>لون الحد:</span>
+                  <input
+                    type="color"
+                    value={strokeColor}
+                    onChange={(e) => setStrokeColor(e.target.value)}
+                    className="h-8 w-10 cursor-pointer rounded bg-transparent"
+                  />
+                </label>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <span>اللون الافتراضي:</span>
-                <input
-                  type="color"
-                  value={defaultFillColor}
-                  onChange={(e) => setDefaultFillColor(e.target.value)}
-                  className="h-8 w-10 cursor-pointer rounded bg-transparent"
-                />
-              </label>
+            {/* أشكال ورموز الواتساب تحت قسم الألوان */}
+            <div className="space-y-2.5 rounded-xl bg-slate-950/60 border border-slate-800 p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-200">أشكال ورموز الواتساب:</span>
+                {shape !== "none" && (
+                  <label className="flex items-center gap-1.5 text-slate-400">
+                    <span>لون الشكل:</span>
+                    <input
+                      type="color"
+                      value={shapeColor}
+                      onChange={(e) => setShapeColor(e.target.value)}
+                      className="h-6 w-7 cursor-pointer rounded bg-transparent"
+                    />
+                  </label>
+                )}
+              </div>
 
-              <label className="flex items-center gap-2">
-                <span>لون الحد:</span>
-                <input
-                  type="color"
-                  value={strokeColor}
-                  onChange={(e) => setStrokeColor(e.target.value)}
-                  className="h-8 w-10 cursor-pointer rounded bg-transparent"
-                />
-              </label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(
+                  [
+                    { id: "none", label: "بدون شكل" },
+                    { id: "pill", label: "شارة عريضة" },
+                    { id: "box", label: "إطار ناعم" },
+                    { id: "circle", label: "دائرة" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setShape(item.id)}
+                    className={`py-1.5 px-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+                      shape === item.id
+                        ? "bg-emerald-500 text-white"
+                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* فئات الرموز التعبيرية المشابهة لشريط واتساب */}
+              <div className="flex gap-1.5 overflow-x-auto pt-1 pb-1">
+                {Object.keys(EMOJI_CATEGORIES).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setEmojiCategory(cat)}
+                    className={`px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition cursor-pointer ${
+                      emojiCategory === cat
+                        ? "bg-slate-700 text-white font-semibold"
+                        : "bg-slate-900 text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-6 gap-1.5 pt-0.5">
+                {EMOJI_CATEGORIES[emojiCategory].map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => appendEmoji(emoji)}
+                    className="h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-lg transition cursor-pointer"
+                    title={`إضافة ${emoji}`}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
-                <span>حجم الخط</span>
+                <span>حجم الخط والرموز</span>
                 <span>{fontSize}</span>
               </div>
               <input
@@ -385,7 +497,7 @@ export default function StickerPage() {
         </div>
 
         <p className="mt-4 text-xs text-slate-400 leading-relaxed bg-slate-950/60 p-3 rounded-xl">
-          اكتب الكود اللوني مثل <span dir="ltr">[#facc15]</span> قبل أي كلمة لتلوينها، أو اضغط دوائر الألوان لإدراجه تلقائياً؛ ثم حمّل الملف وأرسله في واتساب عبر <strong>الملصقات ← إنشاء</strong>.
+          اختر رمزاً أو شكلاً تحت قسم الألوان لتكبيره وتصديره كملصق شفاف، ثم افتح واتساب ← <strong>الملصقات ← إنشاء</strong> لإرساله.
         </p>
       </div>
     </main>

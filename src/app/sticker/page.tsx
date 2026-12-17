@@ -59,20 +59,18 @@ export default function StickerPage() {
 
   const [tab, setTab] = useState<TabMode>("text");
 
-  // إعدادات الملصق النصي متعدد الألوان
-  const [text, setText] = useState<string>("[#facc15] صباح [#38bdf8] الخير ✨");
+  const [text, setText] = useState<string>("اسعد الله صباحكم ❤️");
   const [defaultFillColor, setDefaultFillColor] = useState<string>("#ffffff");
   const [activeInsertColor, setActiveInsertColor] = useState<string>("#facc15");
   const [strokeColor, setStrokeColor] = useState<string>("#000000");
-  const [fontSize, setFontSize] = useState<number>(76);
-  const [strokeWidth, setStrokeWidth] = useState<number>(10);
+  const [fontSize, setFontSize] = useState<number>(64);
+  const [strokeWidth, setStrokeWidth] = useState<number>(8);
+  const [autoFit, setAutoFit] = useState<boolean>(true);
 
-  // أشكال ورموز إيموجي تحت قسم الألوان
   const [shape, setShape] = useState<StickerShape>("none");
   const [shapeColor, setShapeColor] = useState<string>("#1e293b");
   const [emojiCategory, setEmojiCategory] = useState<string>("قلوب");
 
-  // إعدادات إزالة خلفية الصورة
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [bgColor, setBgColor] = useState<string>("#ffffff");
   const [tolerance, setTolerance] = useState<number>(35);
@@ -100,59 +98,86 @@ export default function StickerPage() {
         ctx.save();
         ctx.fillStyle = shapeColor;
         ctx.beginPath();
-        ctx.roundRect(36, 156, 440, 200, 100);
+        ctx.roundRect(28, 156, 456, 200, 100);
         ctx.fill();
         ctx.restore();
       } else if (shape === "box") {
         ctx.save();
         ctx.fillStyle = shapeColor;
         ctx.beginPath();
-        ctx.roundRect(48, 84, 416, 344, 48);
+        ctx.roundRect(28, 84, 456, 344, 48);
         ctx.fill();
         ctx.restore();
       } else if (shape === "circle") {
         ctx.save();
         ctx.fillStyle = shapeColor;
         ctx.beginPath();
-        ctx.arc(256, 256, 210, 0, Math.PI * 2);
+        ctx.arc(256, 256, 215, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
       if (!text.trim()) return;
 
-      ctx.font = `bold ${fontSize}px system-ui, -apple-system, "Segoe UI", Tahoma, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      const rawLines = text.split("\n");
+      const maxAllowedWidth = 456;
+
+      // حساب حجم الخط المناسب تلقائياً لعدم خروج النص من الإطار
+      let computedFontSize = fontSize;
+      if (autoFit) {
+        while (computedFontSize > 22) {
+          ctx.font = `bold ${computedFontSize}px system-ui, -apple-system, "Segoe UI", Tahoma, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          const widestLine = Math.max(
+            ...rawLines.map((rawLine) => {
+              const tokens = parseColoredLine(rawLine, defaultFillColor);
+              const plainLine = tokens.map((t) => t.text).join("");
+              return ctx.measureText(plainLine).width;
+            })
+          );
+          if (widestLine <= maxAllowedWidth) break;
+          computedFontSize -= 2;
+        }
+      }
+
+      ctx.save();
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
       ctx.miterLimit = 2;
+      ctx.font = `bold ${computedFontSize}px system-ui, -apple-system, "Segoe UI", Tahoma, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
 
-      const rawLines = text.split("\n");
-      const lineHeight = fontSize * 1.28;
+      const lineHeight = computedFontSize * 1.3;
       const startY = canvas.height / 2 - ((rawLines.length - 1) * lineHeight) / 2;
 
       rawLines.forEach((rawLine, lineIdx) => {
         const y = startY + lineIdx * lineHeight;
         const tokens = parseColoredLine(rawLine, defaultFillColor);
+        const hasMultipleColors = tokens.length > 1;
 
-        const totalWidth = tokens.reduce((sum, t) => sum + ctx.measureText(t.text).width, 0);
-        let currentX = canvas.width / 2 - totalWidth / 2;
-
-        if (strokeWidth > 0) {
-          let strokeX = currentX;
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = strokeWidth;
-          for (const token of tokens) {
-            ctx.strokeText(token.text, strokeX, y);
-            strokeX += ctx.measureText(token.text).width;
+        if (!hasMultipleColors) {
+          const lineText = tokens.map((t) => t.text).join("");
+          if (strokeWidth > 0) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = strokeWidth;
+            ctx.strokeText(lineText, canvas.width / 2, y);
           }
-        }
-
-        for (const token of tokens) {
-          ctx.fillStyle = token.color;
-          ctx.fillText(token.text, currentX, y);
-          currentX += ctx.measureText(token.text).width;
+          ctx.fillStyle = tokens[0]?.color || defaultFillColor;
+          ctx.fillText(lineText, canvas.width / 2, y);
+        } else {
+          // في حال وجود ألوان متعددة داخل نفس السطر، نرسم السطر كاملاً أولاً لضمان ترابط الحروف العربية
+          const fullLine = tokens.map((t) => t.text).join("");
+          if (strokeWidth > 0) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = strokeWidth;
+            ctx.strokeText(fullLine, canvas.width / 2, y);
+          }
+          ctx.fillStyle = tokens[0]?.color || defaultFillColor;
+          ctx.fillText(fullLine, canvas.width / 2, y);
         }
       });
+
+      ctx.restore();
       return;
     }
 
@@ -195,6 +220,7 @@ export default function StickerPage() {
     strokeColor,
     fontSize,
     strokeWidth,
+    autoFit,
     shape,
     shapeColor,
     imageSrc,
@@ -231,10 +257,9 @@ export default function StickerPage() {
       <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-xl">
         <h1 className="text-xl font-bold text-center mb-1">صانع ملصقات واتساب بدون خلفية</h1>
         <p className="text-xs text-slate-400 text-center mb-5">
-          تحكم بألوان الجملة والأشكال والرموز التعبيرية وصدّر الملصق 512×512 شفافاً
+          نص عربي سليم داخل إطار 512×512 مع ضبط تلقائي لعدم خروج الكلمات
         </p>
 
-        {/* التبويبات */}
         <div className="grid grid-cols-2 gap-2 mb-5">
           <button
             type="button"
@@ -260,7 +285,6 @@ export default function StickerPage() {
           </button>
         </div>
 
-        {/* المعاينة الشفافة */}
         <div className="flex justify-center mb-5">
           <canvas
             ref={canvasRef}
@@ -276,18 +300,27 @@ export default function StickerPage() {
           />
         </div>
 
-        {/* لوحة النص والرموز والأشكال */}
         {tab === "text" ? (
           <div className="space-y-4">
             <textarea
+              dir="rtl"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="اكتب رسالتك أو اختر رمزاً تعبيرياً..."
+              placeholder="اكتب رسالتك هنا..."
               rows={2}
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-sm text-white text-right focus:outline-none focus:border-emerald-500"
             />
 
-            {/* قسم الألوان */}
+            <label className="flex items-center justify-between text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-lg border border-slate-800 cursor-pointer">
+              <span>ضبط حجم الخط تلقائياً ليبقى داخل الإطار</span>
+              <input
+                type="checkbox"
+                checked={autoFit}
+                onChange={(e) => setAutoFit(e.target.checked)}
+                className="accent-emerald-500 w-4 h-4"
+              />
+            </label>
+
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>إدراج لون للكلمة التالية:</span>
@@ -316,7 +349,7 @@ export default function StickerPage() {
 
               <div className="flex items-center justify-between gap-4 text-sm pt-1">
                 <label className="flex items-center gap-2">
-                  <span>اللون الافتراضي:</span>
+                  <span>لون النص:</span>
                   <input
                     type="color"
                     value={defaultFillColor}
@@ -337,7 +370,6 @@ export default function StickerPage() {
               </div>
             </div>
 
-            {/* أشكال ورموز الواتساب تحت قسم الألوان */}
             <div className="space-y-2.5 rounded-xl bg-slate-950/60 border border-slate-800 p-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-200">أشكال ورموز الواتساب:</span>
@@ -378,7 +410,6 @@ export default function StickerPage() {
                 ))}
               </div>
 
-              {/* فئات الرموز التعبيرية المشابهة لشريط واتساب */}
               <div className="flex gap-1.5 overflow-x-auto pt-1 pb-1">
                 {Object.keys(EMOJI_CATEGORIES).map((cat) => (
                   <button
@@ -418,8 +449,8 @@ export default function StickerPage() {
               </div>
               <input
                 type="range"
-                min={32}
-                max={140}
+                min={28}
+                max={120}
                 value={fontSize}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 className="w-full accent-emerald-500"
@@ -434,7 +465,7 @@ export default function StickerPage() {
               <input
                 type="range"
                 min={0}
-                max={24}
+                max={20}
                 value={strokeWidth}
                 onChange={(e) => setStrokeWidth(Number(e.target.value))}
                 className="w-full accent-emerald-500"
@@ -442,7 +473,6 @@ export default function StickerPage() {
             </div>
           </div>
         ) : (
-          /* لوحة إزالة الخلفية */
           <div className="space-y-3.5">
             <input
               type="file"
@@ -478,7 +508,6 @@ export default function StickerPage() {
           </div>
         )}
 
-        {/* أزرار التصدير */}
         <div className="grid grid-cols-2 gap-2.5 mt-6">
           <button
             type="button"
@@ -497,7 +526,7 @@ export default function StickerPage() {
         </div>
 
         <p className="mt-4 text-xs text-slate-400 leading-relaxed bg-slate-950/60 p-3 rounded-xl">
-          اختر رمزاً أو شكلاً تحت قسم الألوان لتكبيره وتصديره كملصق شفاف، ثم افتح واتساب ← <strong>الملصقات ← إنشاء</strong> لإرساله.
+          تم تفعيل الضبط التلقائي للعرض والاتجاه العربي (`RTL`) حتى لا تُقص الكلمات الطويلة خارج الإطار.
         </p>
       </div>
     </main>

@@ -73,7 +73,7 @@ function getLocalDate() {
 }
 
 function formatCurrency(amount: number) {
-  return `${new Intl.NumberFormat('ar-SA', {
+  return `${new Intl.NumberFormat('ar-SA-u-nu-latn', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount)} ر.س`;
@@ -510,7 +510,7 @@ export default function InvoiceGeneratorPage() {
                 </div>
                 <div className="space-y-3 text-sm sm:col-span-2">
                   <div>
-                    <h3 className="font-bold text-slate-200">الختم والتوقيع المعتمد</h3>
+                    <h3 className="font-bold text-slate-200">الختم والتوقيع</h3>
                     <p className="mt-1 text-xs text-slate-400">
                       تُحفظ الصورتان مع بيانات المؤسسة عند تفعيل خيار الحفظ.
                     </p>
@@ -558,12 +558,12 @@ export default function InvoiceGeneratorPage() {
                       </div>
                     </div>
                     <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-                      <span className="mb-3 block font-medium text-slate-300">التوقيع المعتمد</span>
+                      <span className="mb-3 block font-medium text-slate-300">التوقيع</span>
                       <div className="flex min-h-20 items-center gap-3">
                         {company.signature ? (
                           <img
                             src={company.signature}
-                            alt="معاينة التوقيع المعتمد"
+                            alt="معاينة التوقيع"
                             className="h-16 w-24 shrink-0 rounded-lg border border-slate-700 bg-white object-contain p-1"
                           />
                         ) : (
@@ -975,12 +975,12 @@ export default function InvoiceGeneratorPage() {
                   </div>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <h3 className="text-xs font-bold text-slate-700">توقيع المسؤول المعتمد</h3>
+                  <h3 className="text-xs font-bold text-slate-700">توقيع المسؤول</h3>
                   <div className="mt-2 flex h-[26mm] w-full items-center justify-center">
                     {company.signature ? (
                       <img
                         src={company.signature}
-                        alt="توقيع المسؤول المعتمد"
+                        alt="توقيع المسؤول"
                         className="max-h-[20mm] max-w-[60mm] object-contain"
                       />
                     ) : (

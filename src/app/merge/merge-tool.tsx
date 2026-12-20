@@ -418,7 +418,7 @@ export default function MergeTool() {
               <div className="flex items-start gap-2.5">
                 <Zap className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-bold text-white">دمج سريع داخل المتصفح</h3>
+                  <h3 className="font-bold text-white">دمج سريع يحافظ على الصفحات</h3>
                   <p className="text-slate-400">
                     لا تعيد الأداة تحويل الصفحات إلى صور أو تضغطها؛ قد تختلف المحافظة على بعض الميزات بحسب بنية ملفات PDF ومصادرها.
                   </p>

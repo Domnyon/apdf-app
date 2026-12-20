@@ -341,7 +341,7 @@ export default function CompressTool() {
           <div className="space-y-2 text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>ضغط PDF داخل المتصفح</span>
+              <span>ضغط PDF بجودة متوازنة</span>
             </div>
             <h1 className="text-2xl font-black text-white sm:text-3xl">
               ضغط ملفات <span className="text-purple-400">PDF</span>
@@ -435,8 +435,8 @@ export default function CompressTool() {
                 role="note"
                 className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-[13px] font-bold leading-6 text-amber-200"
               >
-                تنبيه قبل الرفع: يحوّل هذا الضغط صفحات PDF إلى صور JPEG داخل
-                متصفحك، لذلك يفقد النص قابليته للتحديد والبحث في النسخة
+                تنبيه قبل الرفع: يحوّل هذا الضغط صفحات PDF إلى صور JPEG،
+                لذلك يفقد النص قابليته للتحديد والبحث في النسخة
                 المضغوطة. احتفظ دائمًا بنسختك الأصلية.
               </p>
               {!file ? (

@@ -400,7 +400,7 @@ export default function PrintPdfTool() {
           <div className="space-y-3 text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>طباعة آمنة مباشرة من المتصفح</span>
+              <span>طباعة واضحة بمعاينة دقيقة</span>
             </div>
             <h1 className="text-2xl font-black leading-relaxed text-white sm:text-3xl">
               طباعة PDF والصور أونلاين

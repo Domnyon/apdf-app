@@ -16,7 +16,7 @@ const POPULAR_TOOLS = [
 export default function NotFound() {
   return (
     <main
-      className="flex min-h-[60vh] flex-col items-center justify-center bg-[#070b12] px-4 py-16 text-center text-slate-100"
+      className="flex min-h-[calc(100vh-73px)] flex-col items-center justify-center bg-[#070b12] px-4 py-16 text-center text-slate-100"
       dir="rtl"
     >
       <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-purple-500/20 bg-purple-500/10 text-purple-400">

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/convert" },
   title: "تحويل PDF إلى صور وصور إلى PDF أونلاين | APDF",
   description:
-    "حوّل الصور إلى PDF أو صدّر صفحات PDF كصور، مع معاينة الملفات وتنزيل النتائج مباشرة من المتصفح.",
+    "حوّل الصور إلى PDF أو صدّر صفحات PDF كصور، مع معاينة الملفات وتنزيل نتائج واضحة الجودة.",
 };
 
 export default function ConvertPage() {

@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowRight,
   CheckCircle2,
   Download,
   FileText,
@@ -135,23 +133,6 @@ export default function PdfToWordTool() {
     >
       <div className="pointer-events-none absolute right-1/4 top-0 h-[350px] w-[500px] max-w-full overflow-hidden rounded-full bg-purple-600/10 blur-[130px]" />
 
-      <header className="relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-slate-900 px-4 py-4">
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>الرئيسية</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-black tracking-tight text-white">
-            apdf<span className="text-purple-400">.app</span>
-          </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
-            <FileText className="h-4 w-4" />
-          </div>
-        </div>
-      </header>
 
       <main className="relative z-20 mx-auto flex w-full max-w-4xl flex-1 flex-col space-y-12 px-3 py-8">
         {loading && (
@@ -317,11 +298,6 @@ export default function PdfToWordTool() {
                 </button>
               )}
 
-              <p className="text-center text-[11px] leading-5 text-slate-500">
-                تتطلب هذه الميزة معالجة سحابية مشفرة عبر Adobe PDF Services
-                واتصال HTTPS/TLS. لا يحتفظ التطبيق بنسخة دائمة من الملف؛ أما
-                الحذف والاحتفاظ لدى Adobe فيخضعان لسياسات الخدمة وشروطها.
-              </p>
             </div>
           )}
         </section>
@@ -400,11 +376,10 @@ export default function PdfToWordTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <div>
-                  <h3 className="font-bold text-white">الخصوصية والأمان</h3>
+                  <h3 className="font-bold text-white">نتيجة قابلة للتعديل</h3>
                   <p className="text-slate-400">
-                    تتم المعالجة السحابية المشفرة عبر Adobe باستخدام HTTPS/TLS.
-                    لا يحتفظ التطبيق بنسخة دائمة، بينما يخضع حذف الملفات
-                    المؤقتة ومدة الاحتفاظ بها لسياسات Adobe وشروطها.
+                    احصل على ملف DOCX يمكنك فتحه وتعديل نصوصه وجداوله في
+                    محرر Word المتوافق.
                   </p>
                 </div>
               </div>
@@ -431,10 +406,9 @@ export default function PdfToWordTool() {
                   هل يدعم التحويل اللغة العربية؟
                 </summary>
                 <p className="mt-2 text-xs leading-5 text-slate-400">
-                  يعالج Adobe النص الرقمي الموجود في PDF ويصدره إلى DOCX. قد
-                  تختلف دقة اتجاه النص والخطوط بحسب المستند؛ أما صفحات الصور
-                  الممسوحة فتتطلب OCR باللغة المناسبة، ودعم OCR العربي غير
-                  متاح في إعدادات Adobe Export PDF المستخدمة هنا.
+                  تُستخرج النصوص الرقمية الموجودة في PDF إلى DOCX. قد تختلف
+                  دقة اتجاه النص والخطوط بحسب المستند؛ أما صفحات الصور الممسوحة
+                  فتتطلب تعرفًا ضوئيًا على الحروف باللغة المناسبة.
                 </p>
               </details>
               <details className="rounded-xl border border-slate-900 bg-slate-950/60 p-4">
@@ -452,9 +426,7 @@ export default function PdfToWordTool() {
                   هل الأداة مجانية؟
                 </summary>
                 <p className="mt-2 text-xs leading-5 text-slate-400">
-                  يمكنك استخدام واجهة التحويل دون رسوم من التطبيق. تتم معالجة
-                  الملفات عبر Adobe PDF Services وتخضع الخدمة لحصص الاستخدام
-                  وشروط Adobe.
+                  نعم، يمكنك استخدام أداة التحويل دون رسوم ودون تسجيل حساب.
                 </p>
               </details>
               <details className="rounded-xl border border-slate-900 bg-slate-950/60 p-4">

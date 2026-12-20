@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
 
   if (!clientId || !clientSecret) {
     return NextResponse.json(
-      { error: "خدمة تحويل PDF إلى Word غير مهيأة على الخادم." },
+      { error: "خدمة تحويل PDF إلى Word غير متاحة حاليًا." },
       { status: 503 }
     );
   }
@@ -293,7 +293,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Adobe PDF to Word conversion failed:", error);
     return NextResponse.json(
-      { error: "تعذر تحويل الملف عبر Adobe PDF Services. يرجى المحاولة مرة أخرى." },
+      { error: "تعذر تحويل الملف. يرجى المحاولة مرة أخرى." },
       { status: 502 }
     );
   }

@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowRight,
   CheckCircle2,
   Download,
   FileSpreadsheet,
@@ -374,9 +372,9 @@ function parseCsv(text: string): string[][] {
     blankrows: false,
   });
   if (rows.length === 0) throw new Error("ملف CSV فارغ.");
-  if (rows.length > MAX_CSV_ROWS) throw new Error(`يدعم التحويل المحلي حتى ${MAX_CSV_ROWS} صف في ملف CSV.`);
+  if (rows.length > MAX_CSV_ROWS) throw new Error(`يدعم تحويل CSV حتى ${MAX_CSV_ROWS} صف في الملف.`);
   const columnCount = Math.max(...rows.map((entry) => entry.length));
-  if (columnCount > 60) throw new Error("يدعم التحويل المحلي حتى 60 عموداً في ملف CSV.");
+  if (columnCount > 60) throw new Error("يدعم تحويل CSV حتى 60 عموداً في الملف.");
   return rows.map((entry) => [...entry, ...Array(Math.max(0, columnCount - entry.length)).fill("")]);
 }
 
@@ -714,7 +712,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
       let pdfBytes: Uint8Array;
       if (isCsv) {
         if (!csvRows) throw new Error("تعذر قراءة ملف CSV.");
-        setWorkingMessage("تجهيز صفحات CSV محلياً في المتصفح...");
+        setWorkingMessage("تجهيز صفحات CSV...");
         pdfBytes = await createCsvPdf(csvRows, {
           orientation,
           paper,
@@ -723,7 +721,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
           showPageNumbers,
         });
       } else {
-        setWorkingMessage("رفع الملف مؤقتاً ومعالجته عبر Adobe PDF Services...");
+        setWorkingMessage("جارٍ تحويل الملف...");
         let conversionFile = file;
         if (extension === "xlsx") {
           conversionFile = await prepareXlsx(file, {
@@ -844,17 +842,6 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
 
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#070b12] font-sans text-slate-100" dir="rtl">
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-slate-900 px-4 py-4">
-        <Link href="/" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:text-white">
-          <ArrowRight className="h-4 w-4" /> الرئيسية
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-black text-white">apdf<span className="text-purple-400">.app</span></span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-300">
-            <Icon className="h-5 w-5" />
-          </span>
-        </div>
-      </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col gap-7 px-4 py-8">
         {working && (
@@ -958,7 +945,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
                   </label>
                 </fieldset>
                 {isLegacyXls && <p className="sm:col-span-2 rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs leading-6 text-amber-100">ملفات XLS القديمة تتحول بكل أوراقها وفق إعدادات الملف الأصلية. استخدم XLSX لتطبيق اختيار ورقة العمل وخيارات الطباعة هنا.</p>}
-                {isCsv && <p className="sm:col-span-2 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-xs leading-6 text-emerald-100">يتم تحليل CSV وإنشاء PDF محلياً في المتصفح؛ لا يُرفع الملف إلى الخادم.</p>}
+                {isCsv && <p className="sm:col-span-2 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-xs leading-6 text-emerald-100">يتم تحليل ملف CSV وإنشاء PDF وفق إعدادات الصفحة التي اخترتها.</p>}
               </div>
             )}
 
@@ -988,12 +975,12 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
 
             {file && (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <p className="max-w-xl text-xs leading-5 text-slate-500">
+                <p className="max-w-xl text-[13px] leading-6 text-slate-200">
                   {config.kind === "presentation"
-                    ? "تتم المعالجة عبر Adobe PDF Services للحفاظ على تنسيق الشرائح؛ يُعاد PDF بالصفحات المحددة ودقة التصدير المختارة."
+                    ? "يُنشأ PDF بالشرائح المحددة ودقة التصدير المختارة مع الحفاظ على تنسيق العرض."
                     : isCsv
-                      ? "CSV يُحوّل محلياً في متصفحك. ملفات Excel تُرفع مشفرة إلى Adobe PDF Services للتحويل، ولا يحتفظ موقعنا بنسخة منها."
-                      : "يرفع الملف عبر رابط Adobe مؤقت ومشفّر؛ لا يُخزّن على خوادم الموقع، ويُطلب حذف أصول التحويل بعد إنجاز المهمة."}
+                      ? "عاين صفحات PDF واضبط الاتجاه وحجم الورق قبل التنزيل."
+                      : "عاين صفحات PDF واضبط الاتجاه وحجم الورق قبل التنزيل."}
                 </p>
                 <div className="flex gap-2">
                   {config.kind === "presentation" && sourcePdf ? (
@@ -1025,9 +1012,9 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
           </section>
         )}
 
-        <aside className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-xs leading-6 text-slate-400">
+        <aside className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-[13px] leading-6 text-slate-200">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-          <p>ملفات PowerPoint وExcel تُرسل مشفرة مباشرة إلى Adobe PDF Services عبر رابط رفع مؤقت؛ لا يحتفظ موقع apdf.app بنسخة من الملف، ويطلب حذف أصول التحويل بعد اكتماله. CSV تتم معالجته محلياً بالكامل. راجع سياسة Adobe قبل رفع مستندات حساسة.</p>
+          <p>راجع المعاينة جيدًا قبل التنزيل، وتأكد من اختيار الشرائح أو ورقة العمل وإعدادات الصفحة المناسبة لملفك.</p>
         </aside>
       </main>
     </div>

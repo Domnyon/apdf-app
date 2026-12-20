@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   Files,
-  ArrowRight,
   UploadCloud,
   FileText,
   Trash2,
@@ -154,22 +152,6 @@ export default function MergeTool() {
       <div className="absolute top-0 right-1/4 h-[350px] w-[500px] max-w-full overflow-hidden rounded-full bg-purple-600/10 blur-[130px] pointer-events-none" />
 
       {/* الهيدر العلوي */}
-      <header className="relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-slate-900 px-4 py-4">
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800"
-        >
-          <ArrowRight className="w-4 h-4" /> الرئيسية
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="font-black text-lg tracking-tight text-white">
-            apdf<span className="text-purple-400">.app</span>
-          </span>
-          <div className="w-8 h-8 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/20">
-            <Files className="w-4 h-4" />
-          </div>
-        </div>
-      </header>
 
       <main className="relative z-20 mx-auto flex w-full max-w-4xl flex-1 flex-col space-y-12 px-3 py-6">
         {processing && (
@@ -427,16 +409,16 @@ export default function MergeTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-white">معالجة محلية داخل المتصفح</h4>
+                  <h3 className="font-bold text-white">نتيجة جاهزة بجودة عالية</h3>
                   <p className="text-slate-400">
-                    تتم عملية دمج وتنسيق الصفحات داخلياً في متصفحك عبر معالج جهازك، دون إرسال ملفاتك إلى أي خوادم خارجية.
+                    رتّب الصفحات وادمج ملفاتك في مستند واحد منظم جاهز للتنزيل.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <Zap className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-white">سرعة فائقة وبدون قيود</h4>
+                  <h3 className="font-bold text-white">دمج سريع داخل المتصفح</h3>
                   <p className="text-slate-400">
                     لا تعيد الأداة تحويل الصفحات إلى صور أو تضغطها؛ قد تختلف المحافظة على بعض الميزات بحسب بنية ملفات PDF ومصادرها.
                   </p>
@@ -480,9 +462,6 @@ export default function MergeTool() {
       </main>
 
       {/* الفوتر */}
-      <footer className="border-t border-slate-900 py-6 bg-slate-950/70 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} apdf.app - جميع الحقوق محفوظة.
-      </footer>
     </div>
   );
 }

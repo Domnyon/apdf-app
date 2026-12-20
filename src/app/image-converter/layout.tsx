@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/image-converter" },
-  title: "تحويل الصور أونلاين | apdf.app",
+  title: "تحويل الصور أونلاين | APDF",
 };
 
 export default function ImageConverterLayout({

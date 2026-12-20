@@ -628,10 +628,11 @@ export default function PdfEditorPage() {
             إضافة نص فوق PDF
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
-            تعديل PDF
+            إضافة نص وتعبئة نماذج PDF
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-            ارفع ملف PDF وافتحه للمعاينة، ثم فعّل إضافة النص وانقر فوق المكان المطلوب.
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-300">
+            لإضافة نص فوق الصفحات وتعبئة مربعات النماذج: ارفع ملف PDF وافتحه
+            للمعاينة، ثم فعّل إضافة النص وانقر فوق المكان المطلوب.
           </p>
         </header>
 
@@ -911,7 +912,7 @@ export default function PdfEditorPage() {
               اضغط لاختيار ملف PDF
             </span>
             <span className="text-xs text-slate-500">
-              تُجرى المعالجة محلياً في متصفحك
+              أضف النص وعبّئ النماذج ثم نزّل نسختك
             </span>
           </button>
         )}

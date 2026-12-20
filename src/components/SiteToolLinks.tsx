@@ -21,7 +21,7 @@ const tools = [
   },
   {
     href: "/image-converter",
-    label: "محرر الصور",
+    label: "محول الصور",
     Icon: ImageIcon,
     colors:
       "border-blue-500/20 bg-blue-500/10 text-blue-300 group-hover:border-blue-400/50 group-hover:bg-blue-500/20 group-hover:text-blue-200",

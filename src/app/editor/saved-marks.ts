@@ -19,7 +19,7 @@ const MAX_TOTAL_SAVED_MARK_BYTES = 32 * 1024 * 1024;
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
-      reject(new Error("هذا المتصفح لا يدعم التخزين المحلي للتواقيع والأختام."));
+      reject(new Error("هذا المتصفح لا يدعم حفظ التواقيع والأختام."));
       return;
     }
 
@@ -30,8 +30,8 @@ function openDatabase(): Promise<IDBDatabase> {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("تعذر فتح التخزين المحلي."));
-    request.onblocked = () => reject(new Error("التخزين المحلي مشغول في نافذة أخرى."));
+    request.onerror = () => reject(request.error ?? new Error("تعذر فتح مساحة الحفظ."));
+    request.onblocked = () => reject(new Error("مساحة الحفظ مشغولة في نافذة أخرى."));
   });
 }
 
@@ -55,7 +55,7 @@ function runTransaction<T>(
           };
           request.onerror = () => {
             database.close();
-            reject(request.error ?? new Error("تعذر تنفيذ طلب التخزين المحلي."));
+            reject(request.error ?? new Error("تعذر تنفيذ طلب الحفظ."));
           };
         } catch (error) {
           database.close();
@@ -73,11 +73,11 @@ function runTransaction<T>(
         };
         transaction.onerror = () => {
           database.close();
-          reject(transaction.error ?? new Error("تعذر حفظ البيانات محلياً."));
+          reject(transaction.error ?? new Error("تعذر حفظ البيانات."));
         };
         transaction.onabort = () => {
           database.close();
-          reject(transaction.error ?? new Error("أُلغيت معاملة التخزين المحلي."));
+          reject(transaction.error ?? new Error("أُلغيت عملية الحفظ."));
         };
       }),
   );
@@ -90,12 +90,12 @@ function imageDataUrlToBlob(dataUrl: string): Blob {
   const mimeType = /^data:(image\/[\w.+-]+);base64$/i.exec(header)?.[1];
 
   if (separator < 0 || !mimeType || encoded.length > Math.ceil(MAX_SAVED_MARK_BYTES / 3) * 4) {
-    throw new Error("حجم الصورة يتجاوز الحد المسموح لحفظها محلياً (8 ميجابايت).");
+    throw new Error("حجم الصورة يتجاوز الحد المسموح لحفظها (8 ميجابايت).");
   }
 
   const binary = atob(encoded);
   if (binary.length > MAX_SAVED_MARK_BYTES) {
-    throw new Error("حجم الصورة يتجاوز الحد المسموح لحفظها محلياً (8 ميجابايت).");
+    throw new Error("حجم الصورة يتجاوز الحد المسموح لحفظها (8 ميجابايت).");
   }
 
   const bytes = new Uint8Array(binary.length);
@@ -120,10 +120,10 @@ export async function saveSavedMark(
   const totalBytes = existing.reduce((total, mark) => total + mark.image.size, 0);
 
   if (existing.length >= MAX_SAVED_MARK_COUNT) {
-    throw new Error("وصلت إلى الحد الأقصى للمحفوظات المحلية. احذف بعض العناصر أولاً.");
+    throw new Error("وصلت إلى الحد الأقصى للعناصر المحفوظة. احذف بعض العناصر أولاً.");
   }
   if (totalBytes + image.size > MAX_TOTAL_SAVED_MARK_BYTES) {
-    throw new Error("مساحة المحفوظات المحلية ممتلئة. احذف بعض العناصر أولاً.");
+    throw new Error("مساحة الحفظ ممتلئة. احذف بعض العناصر أولاً.");
   }
 
   const mark: SavedMark = {

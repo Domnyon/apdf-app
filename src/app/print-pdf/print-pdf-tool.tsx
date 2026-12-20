@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight,
   CheckCircle2,
   Eye,
   FileText,
@@ -396,23 +394,6 @@ export default function PrintPdfTool() {
     >
       <div className="pointer-events-none absolute right-1/4 top-0 h-[350px] w-[500px] max-w-full overflow-hidden rounded-full bg-purple-600/10 blur-[130px]" />
 
-      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-slate-900 px-4 py-4">
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>الرئيسية</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-black tracking-tight text-white">
-            apdf<span className="text-purple-400">.app</span>
-          </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
-            <Printer className="h-4 w-4" />
-          </div>
-        </div>
-      </header>
 
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 space-y-12 px-3 py-8">
         <section className="mx-auto max-w-4xl space-y-7">
@@ -427,7 +408,7 @@ export default function PrintPdfTool() {
             </h1>
             <p className="mx-auto max-w-3xl text-xs leading-7 text-slate-400 sm:text-sm">
               ارفع المستند، عاين الصفحات واضبط مقاس الورق، ثم استخدم نافذة الطباعة
-              في جهازك لاختيار أي طابعة متصلة محلياً أو عبر Wi-Fi أو AirPrint.
+              في جهازك لاختيار أي طابعة متصلة مباشرة أو عبر Wi-Fi أو AirPrint.
             </p>
           </div>
 
@@ -710,7 +691,7 @@ export default function PrintPdfTool() {
               [Wifi, "الطباعة اللاسلكية عبر Wi-Fi", "استخدم الطابعات التي يعرضها نظام التشغيل عبر الشبكة أو AirPrint."],
               [Sparkles, "الحفاظ على جودة الألوان", "تعرض المعاينة صوراً واضحة، وتُرسل صفحات PDF المطبوعة بدقة مناسبة."],
               [FileText, "دعم PDF والصور", "اطبع ملفات PDF وصور JPG وPNG وWEBP من مكان واحد."],
-              [ShieldCheck, "معالجة محلية داخل المتصفح", "تتم قراءة الملف وتجهيز صفحات الطباعة داخل متصفحك، ولا يلزم رفعه إلى خادم لمعالجته."],
+              [ShieldCheck, "معاينة دقيقة قبل الطباعة", "راجع الصفحات ومقاس الورق والهوامش قبل إرسال الملف إلى الطابعة."],
             ].map(([Icon, title, description]) => (
               <div
                 key={String(title)}
@@ -750,7 +731,7 @@ export default function PrintPdfTool() {
 
         <div className="flex items-center justify-center gap-2 pb-4 text-[11px] text-slate-500">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          <span>ملفاتك تبقى على جهازك ولا يتم حفظها على الخادم</span>
+          <span>عاين واضبط إعدادات الطباعة ثم اطبع بجودة ممتازة</span>
         </div>
       </main>
     </div>

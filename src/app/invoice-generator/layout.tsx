@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/invoice-generator" },
-  title: "إنشاء فاتورة PDF | apdf.app",
+  title: "إنشاء فاتورة PDF | APDF",
 };
 
 export default function InvoiceGeneratorLayout({

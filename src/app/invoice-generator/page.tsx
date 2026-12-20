@@ -132,8 +132,8 @@ export default function InvoiceGeneratorPage() {
         setRememberCompany(true);
       }
     } catch (error) {
-      console.error('تعذر تحميل بيانات المؤسسة من التخزين المحلي:', error);
-      setStorageMessage('تعذر الوصول إلى التخزين المحلي في هذا المتصفح.');
+      console.error('تعذر تحميل بيانات المؤسسة المحفوظة:', error);
+      setStorageMessage('تعذر الوصول إلى البيانات المحفوظة في هذا المتصفح.');
     }
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -147,8 +147,8 @@ export default function InvoiceGeneratorPage() {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(company));
       localStorage.setItem(PROFILE_ENABLED_KEY, 'true');
     } catch (error) {
-      console.error('تعذر حفظ بيانات المؤسسة في التخزين المحلي:', error);
-      setStorageMessage('تعذر حفظ البيانات محليًا. قد تكون مساحة التخزين ممتلئة.');
+      console.error('تعذر حفظ بيانات المؤسسة:', error);
+      setStorageMessage('تعذر حفظ البيانات. قد تكون مساحة التخزين ممتلئة.');
     }
   }, [company, rememberCompany]);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -217,7 +217,7 @@ export default function InvoiceGeneratorPage() {
       }
     } catch (error) {
       console.error('تعذر تحديث إعداد حفظ بيانات المؤسسة:', error);
-      setStorageMessage('تعذر تحديث إعداد الحفظ المحلي في هذا المتصفح.');
+      setStorageMessage('تعذر تحديث إعداد الحفظ في هذا المتصفح.');
     }
   };
 
@@ -391,8 +391,10 @@ export default function InvoiceGeneratorPage() {
             منشئ الفواتير
           </h1>
           <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
-            أنشئ فاتورة احترافية وخصص بياناتها، ثم حمّلها مباشرة بصيغة PDF.
-            تتم معالجة بياناتك داخل متصفحك.
+            أنشئ فاتورة وخصص بياناتها، ثم حمّلها مباشرة بصيغة PDF بجودة
+            ممتازة. ملاحظة: لا تتضمن الفاتورة حاليًا حقل الرقم
+            الضريبي للمنشأة ولا رمز QR الضريبي؛ تحقق من متطلبات جهتك قبل
+            اعتمادها رسميًا.
           </p>
         </header>
 
@@ -405,13 +407,13 @@ export default function InvoiceGeneratorPage() {
                   <p className="mt-1 text-sm text-slate-400">تظهر هذه البيانات في الفاتورة.</p>
                 </div>
                 <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-300">
-                  <span className="max-w-40">حفظ بيانات مؤسستي في المتصفح محليًا</span>
+                  <span className="max-w-40">حفظ بيانات مؤسستي لإعادة استخدامها</span>
                   <input
                     type="checkbox"
                     checked={rememberCompany}
                     onChange={(event) => toggleCompanySaving(event.target.checked)}
                     className="peer sr-only"
-                    aria-label="حفظ بيانات مؤسستي في المتصفح محليًا"
+                    aria-label="حفظ بيانات مؤسستي لإعادة استخدامها"
                   />
                   <span className="relative h-6 w-11 rounded-full bg-slate-700 transition peer-checked:bg-blue-600 after:absolute after:right-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:after:-translate-x-5" />
                 </label>
@@ -510,7 +512,7 @@ export default function InvoiceGeneratorPage() {
                   <div>
                     <h3 className="font-bold text-slate-200">الختم والتوقيع المعتمد</h3>
                     <p className="mt-1 text-xs text-slate-400">
-                      تُحفظ الصورتان محليًا مع بيانات المؤسسة عند تفعيل خيار الحفظ.
+                      تُحفظ الصورتان مع بيانات المؤسسة عند تفعيل خيار الحفظ.
                     </p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -998,10 +1000,10 @@ export default function InvoiceGeneratorPage() {
         <section className="no-print grid gap-6 md:grid-cols-3">
           <article className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
             <span className="text-2xl">🔒</span>
-            <h2 className="mt-3 font-bold text-white">خصوصيتك أولًا</h2>
+            <h2 className="mt-3 font-bold text-white">فاتورة جاهزة باحتراف</h2>
             <p className="mt-2 text-sm leading-6 text-slate-400">
-              تُنشأ الفاتورة داخل متصفحك. لا تُرفع بيانات المؤسسة أو العميل أو الشعار أو الختم أو التوقيع إلى خوادمنا.
-              لا تُحفظ بيانات المؤسسة وصورها محليًا إلا عند تفعيل خيار الحفظ.
+              معاينة مباشرة أثناء الإدخال مع الشعار والختم والتوقيع وحساب
+              الضريبة، ولا تُحفظ بيانات المؤسسة وصورها إلا عند تفعيل خيار الحفظ.
             </p>
           </article>
           <article className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -1020,11 +1022,11 @@ export default function InvoiceGeneratorPage() {
             <h2 className="mt-3 font-bold text-white">أسئلة شائعة</h2>
             <details className="mt-3 border-b border-slate-800 pb-3">
               <summary className="cursor-pointer text-sm font-semibold text-slate-200">هل تُحفظ بيانات الفاتورة؟</summary>
-              <p className="mt-2 text-sm leading-6 text-slate-400">لا. بيانات الفاتورة الحالية تبقى في الصفحة ولا تُرسل إلى الخادم.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">تُحفظ بيانات المؤسسة فقط عند تفعيل خيار الحفظ، لتظهر جاهزة في فواتيرك القادمة.</p>
             </details>
             <details className="mt-3 border-b border-slate-800 pb-3">
-              <summary className="cursor-pointer text-sm font-semibold text-slate-200">ماذا يحدث عند إلغاء الحفظ المحلي؟</summary>
-              <p className="mt-2 text-sm leading-6 text-slate-400">تُمسح بيانات المؤسسة المحفوظة، بما فيها الشعار والختم والتوقيع، من التخزين المحلي لهذا المتصفح.</p>
+              <summary className="cursor-pointer text-sm font-semibold text-slate-200">ماذا يحدث عند إلغاء خيار الحفظ؟</summary>
+              <p className="mt-2 text-sm leading-6 text-slate-400">تُمسح بيانات المؤسسة المحفوظة، بما فيها الشعار والختم والتوقيع، ولن تظهر تلقائيًا بعد ذلك.</p>
             </details>
             <details className="mt-3">
               <summary className="cursor-pointer text-sm font-semibold text-slate-200">كيف أحفظ الفاتورة بصيغة PDF؟</summary>

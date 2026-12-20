@@ -1,19 +1,11 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { ArrowRight, FileCheck, AlertCircle, ShieldAlert, Scale, Mail } from "lucide-react";
+import { FileCheck, AlertCircle, ShieldAlert, Scale, Mail } from "lucide-react";
 
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#070b12] text-slate-100 font-sans relative flex flex-col justify-between" dir="rtl">
-      {/* Header */}
-      <header className="max-w-4xl mx-auto w-full px-4 py-4 flex items-center justify-between border-b border-slate-900">
-        <Link href="/" className="flex items-center gap-2 text-xs font-semibold text-purple-400 hover:text-purple-300 transition-colors">
-          <ArrowRight className="w-4 h-4" /> العودة للرئيسية
-        </Link>
-        <span className="font-black text-lg tracking-tight text-white">apdf<span className="text-purple-400">.app</span></span>
-      </header>
 
       {/* Main Content */}
       <main className="max-w-3xl mx-auto px-4 py-10 space-y-8 flex-1 w-full">
@@ -22,7 +14,7 @@ export default function TermsPage() {
             <Scale className="w-3.5 h-3.5" /> الشروط والأحكام
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">اتفاقية شروط الاستخدام</h1>
-          <p className="text-xs text-slate-400">تاريخ السريان: {new Date().toLocaleDateString("ar-SA")}</p>
+          <p className="text-xs text-slate-400">آخر تحديث: 20 ديسمبر 2026</p>
         </div>
 
         <section className="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -49,7 +41,7 @@ export default function TermsPage() {
               <AlertCircle className="w-4 h-4 text-purple-400" /> 3. إخلاء المسؤولية
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-              يتم تقديم الخدمات والأدوات &quot;كما هي&quot; دون أي ضمانات صريحة أو ضمنية. تختلف طريقة معالجة الملفات بحسب الأداة؛ فقد تتم محلياً في المتصفح أو عبر مزود خدمة خارجي باتصال مشفر. لا يحتفظ التطبيق بنسخ دائمة، لكن الاحتفاظ المؤقت لدى مزودي الخدمات يخضع لسياساتهم وشروطهم ولا نضمن حذفها فور انتهاء التحويل. لا تتحمل إدارة الموقع مسؤولية فقدان الملفات، ويُنصح دوماً بالاحتفاظ بنسخ احتياطية من المستندات الأصلية.
+              يتم تقديم الخدمات والأدوات &quot;كما هي&quot; دون أي ضمانات صريحة أو ضمنية. لا يحتفظ التطبيق بنسخ دائمة من ملفاتك، وتفاصيل التعامل مع الملفات موضحة في سياسة الخصوصية. لا تتحمل إدارة الموقع مسؤولية فقدان الملفات، ويُنصح دوماً بالاحتفاظ بنسخ احتياطية من المستندات الأصلية.
             </p>
           </div>
 
@@ -65,10 +57,6 @@ export default function TermsPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 bg-slate-950/70 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} apdf.app - جميع الحقوق محفوظة.
-      </footer>
     </div>
   );
 }

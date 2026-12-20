@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  ArrowRight,
   EyeOff,
   FileCheck,
   HelpCircle,
@@ -13,7 +11,7 @@ import {
 
 export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
-  title: "سياسة الخصوصية | apdf.app",
+  title: "سياسة الخصوصية | APDF",
   description:
     "تعرف على سياسة الخصوصية ومعايير حماية البيانات والملفات في منصة apdf.app",
 };
@@ -151,18 +149,6 @@ export default function PrivacyPage() {
     >
       <div className="pointer-events-none absolute right-1/4 top-0 h-72 w-[min(500px,100vw)] rounded-full bg-purple-600/10 blur-[130px]" />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between border-b border-slate-800 px-4 py-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-purple-500/40 hover:text-white"
-        >
-          <ArrowRight className="h-4 w-4" />
-          العودة للرئيسية
-        </Link>
-        <span className="text-lg font-black tracking-tight text-white">
-          apdf<span className="text-purple-400">.app</span>
-        </span>
-      </header>
 
       <main className="relative z-10 mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-10 sm:py-14">
         <div className="space-y-4 border-b border-slate-800 pb-7">
@@ -249,9 +235,6 @@ export default function PrivacyPage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 bg-slate-950/80 px-4 py-6 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} apdf.app - جميع الحقوق محفوظة.
-      </footer>
     </div>
   );
 }

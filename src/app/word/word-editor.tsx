@@ -375,7 +375,7 @@ export default function WordEditor() {
   const [showTablePicker, setShowTablePicker] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fontSize, setFontSize] = useState(16);
-  const [fontFamily, setFontFamily] = useState("Arial");
+  const [fontFamily, setFontFamily] = useState("Tahoma");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -618,6 +618,13 @@ export default function WordEditor() {
 
   return (
     <main className="word-editor-shell max-w-7xl mx-auto w-full px-3 py-5 space-y-4">
+      <div className="word-editor-ui space-y-1 text-center">
+        <h1 className="text-2xl font-black text-white sm:text-3xl">محرر وورد أونلاين</h1>
+        <p className="text-[13px] leading-6 text-slate-300">
+          اكتب مستندك أو استورد ملف Word، وستُحفظ مسودتك محليًا في متصفحك. عند
+          الانتهاء احفظه بصيغة Word أو اطبعه PDF.
+        </p>
+      </div>
       <section className="word-editor-ui bg-slate-950/80 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
           <div className="flex flex-1 items-center gap-2 min-w-0">
@@ -648,7 +655,7 @@ export default function WordEditor() {
         </div>
 
         <div className="sticky top-0 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-2 bg-slate-950/95 border-y border-slate-800 backdrop-blur">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-wrap items-center gap-2 pb-1">
             <div className="flex items-center gap-1 border-l border-slate-700 pl-2">
               <ToolbarButton label="تراجع" icon={<Undo2 className="w-4 h-4" />} onClick={() => runCommand("undo")} />
               <ToolbarButton label="إعادة" icon={<Redo2 className="w-4 h-4" />} onClick={() => runCommand("redo")} />

@@ -3,6 +3,9 @@ import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteToolLinks from "@/components/SiteToolLinks";
+import ProcessingNotice from "@/components/ProcessingNotice";
+import RelatedTools from "@/components/RelatedTools";
+import SiteFooter from "@/components/SiteFooter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,7 +41,10 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased w-full max-w-full overflow-x-hidden`}
       >
         <SiteToolLinks />
+        <ProcessingNotice />
         {children}
+        <RelatedTools />
+        <SiteFooter />
       </body>
     </html>
   );

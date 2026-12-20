@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowRight,
   CheckCircle2,
   Download,
   FileText,
@@ -313,23 +311,6 @@ export default function CompressTool() {
     >
       <div className="pointer-events-none absolute right-1/4 top-0 h-[350px] w-[500px] max-w-full overflow-hidden rounded-full bg-purple-600/10 blur-[130px]" />
 
-      <header className="relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between border-b border-slate-900 px-4 py-4">
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white"
-        >
-          <ArrowRight className="h-4 w-4" />
-          <span>الرئيسية</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-black tracking-tight text-white">
-            apdf<span className="text-purple-400">.app</span>
-          </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-purple-500/20 bg-purple-500/10 text-purple-400">
-            <Minimize2 className="h-4 w-4" />
-          </div>
-        </div>
-      </header>
 
       <main className="relative z-20 mx-auto w-full max-w-4xl flex-1 space-y-12 px-3 py-8">
         {processing && (
@@ -450,6 +431,14 @@ export default function CompressTool() {
             </div>
           ) : (
             <div className="space-y-5">
+              <p
+                role="note"
+                className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-[13px] font-bold leading-6 text-amber-200"
+              >
+                تنبيه قبل الرفع: يحوّل هذا الضغط صفحات PDF إلى صور JPEG داخل
+                متصفحك، لذلك يفقد النص قابليته للتحديد والبحث في النسخة
+                المضغوطة. احتفظ دائمًا بنسختك الأصلية.
+              </p>
               {!file ? (
                 <div
                   onDragEnter={(event) => {
@@ -551,9 +540,10 @@ export default function CompressTool() {
                   {errorMsg}
                 </p>
               )}
-              <p className="text-center text-[11px] leading-5 text-slate-500">
-                تتم معالجة الملفات داخل متصفحك. للحفاظ على حجم الملف، يتم تحويل
-                صفحات PDF إلى صور؛ لذلك قد لا يبقى النص قابلاً للتحديد أو البحث.
+              <p className="text-center text-[13px] leading-6 text-slate-300">
+                تتم معالجة الملفات داخل متصفحك دون رفعها إلى خادم. يتم تحويل
+                صفحات PDF إلى صور JPEG؛ لذلك لا يبقى النص قابلاً للتحديد أو البحث
+                في النسخة المضغوطة.
               </p>
             </div>
           )}

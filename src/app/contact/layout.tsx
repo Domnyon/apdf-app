@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
-  title: "تواصل معنا | apdf.app",
+  title: "تواصل معنا | APDF",
 };
 
 export default function ContactLayout({

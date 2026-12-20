@@ -1,10 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 import {
-  FileSignature,
-  ArrowRight,
   UploadCloud,
   FileText,
   Files,
@@ -889,23 +886,6 @@ export default function EditorTool() {
     <div className="min-h-screen bg-[#070b12] text-slate-100 font-sans selection:bg-purple-500 selection:text-white relative flex flex-col justify-between" dir="rtl">
       <div className="absolute top-0 right-1/4 w-[500px] h-[350px] bg-purple-600/10 blur-[130px] rounded-full pointer-events-none" />
 
-      {/* Header */}
-      <header className="relative z-30 max-w-6xl mx-auto w-full px-4 py-4 flex items-center justify-between border-b border-slate-900">
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800"
-        >
-          <ArrowRight className="w-4 h-4" /> الرئيسية
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="font-black text-lg tracking-tight text-white">
-            apdf<span className="text-purple-400">.app</span>
-          </span>
-          <div className="w-8 h-8 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 border border-purple-500/20">
-            <FileSignature className="w-4 h-4" />
-          </div>
-        </div>
-      </header>
 
       <main className="relative z-20 max-w-4xl mx-auto px-3 py-6 flex-1 w-full space-y-12">
         {processing && (
@@ -995,10 +975,11 @@ export default function EditorTool() {
                     <Sparkles className="w-3.5 h-3.5" /> محرر الجوال السريع
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-black text-white">
-                    تعديل وتوقيع <span className="text-purple-400">المستندات</span>
+                    توقيع وختم <span className="text-purple-400">PDF</span>
                   </h1>
-                  <p className="text-slate-400 text-xs">
-                    اختر نوع المستند للبدء:
+                  <p className="text-slate-300 text-[13px] leading-6">
+                    للتوقيع والأختام وإضافة نصوص وأشكال فوق الصفحات. اختر نوع
+                    المستند للبدء:
                   </p>
                 </div>
 
@@ -1641,19 +1622,19 @@ export default function EditorTool() {
           </div>
 
           <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-5 space-y-4">
-            <h2 className="text-base font-bold text-white">لماذا تختار محرر وتوقيع PDF من apdf.app؟</h2>
+            <h2 className="text-base font-bold text-white">لماذا تختار أداة توقيع وختم PDF من APDF؟</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-white">معالجة محلية داخل المتصفح</h4>
+                  <h3 className="font-bold text-white">معالجة محلية داخل المتصفح</h3>
                   <p className="text-slate-400">تُنفذ تعديلات هذه الأداة في متصفحك ولا تتطلب رفع المستند إلى خادم لمعالجة التغييرات.</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <Zap className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-bold text-white">مصمم ليعمل بسلاسة على الجوال</h4>
+                  <h3 className="font-bold text-white">مصمم ليعمل بسلاسة على الجوال</h3>
                   <p className="text-slate-400">واجهة لمس متطورة تدعم الرسم بالإصبع والتحريك والتكبير بسهولة تامة من أي هاتف ذكي أو كمبيوتر.</p>
                 </div>
               </div>
@@ -1688,10 +1669,6 @@ export default function EditorTool() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 bg-slate-950/70 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} apdf.app - جميع الحقوق محفوظة.
-      </footer>
     </div>
   );
 }

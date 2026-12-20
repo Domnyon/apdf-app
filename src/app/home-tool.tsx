@@ -1,133 +1,169 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { Globe2, Lock, Search, Zap } from "lucide-react";
 import {
-  FileSignature,
-  Layers,
-  Scissors,
-  ArrowLeftRight,
-  RotateCw,
-  Bot,
-  Zap,
-  Minimize2,
-  Printer,
-  Lock,
-  Globe2,
-  QrCode,
-  ReceiptText,
-  Image as ImageIcon,
-  ImageDown,
-  FileText,
-  Presentation,
-  FileSpreadsheet,
-} from "lucide-react";
+  CATEGORY_LABELS,
+  PROCESSING_LABELS,
+  TOOLS,
+  type ToolCategory,
+} from "@/components/tool-catalog";
 
-const tools = [
-  { title: "محرر وورد (Word)", desc: "إنشاء وتحرير مستندات Word بالعربية مع حفظ محلي", href: "/word", icon: FileText, color: "from-indigo-500 to-purple-600", badge: "جديد" },
-  { title: "محرر وتوقيع PDF", desc: "توقيع المستندات وإضافة نصوص وأشكال", href: "/editor", icon: FileSignature, color: "from-blue-500 to-indigo-600", badge: "شائع" },
-  { title: "تعديل PDF", desc: "تعبئة مربعات النماذج مع الحفاظ على الصفحات الأصلية", href: "/pdfeditor", icon: FileSignature, color: "from-teal-500 to-cyan-600", badge: "جديد" },
-  { title: "دمج ملفات PDF", desc: "دمج عدة ملفات وترتيب الصفحات", href: "/merge", icon: Layers, color: "from-purple-500 to-pink-600", badge: null },
-  { title: "تقسيم واستخراج", desc: "حذف صفحات محددة واستخراج ما تحتاجه", href: "/split", icon: Scissors, color: "from-amber-500 to-orange-600", badge: null },
-  { title: "ضغط ملفات PDF", desc: "تصغير حجم المستند والحفاظ على الجودة", href: "/compress", icon: Minimize2, color: "from-rose-500 to-red-600", badge: "مطلوب" },
-  { title: "طباعة PDF والصور", desc: "معاينة الملفات والطباعة عبر Wi-Fi", href: "/print-pdf", icon: Printer, color: "from-sky-500 to-indigo-600", badge: null },
-  { title: "تحويل شامل (صور / PDF)", desc: "تحويل بين PDF والصور ومجلدات ZIP", href: "/convert", icon: ArrowLeftRight, color: "from-emerald-500 to-teal-600", badge: "شامل" },
-  { title: "تدوير الصفحات", desc: "تعديل اتجاه الصفحات المقلوبة بلمسة", href: "/rotate", icon: RotateCw, color: "from-cyan-500 to-blue-600", badge: null },
-  { title: "تحويل وتعديل لوورد (AI)", desc: "استخراج نصوص وتعديل المستند بالذكاء", href: "/pdf-to-word", icon: Bot, color: "from-violet-500 to-fuchsia-600", badge: "ذكاء اصطناعي" },
-  { title: "منشئ رمز QR احترافي", desc: "توليد وتخصيص باركود احترافي عالي الدقة مع إضافة شعارك والألوان المخصصة", href: "/qr-generator", icon: QrCode, color: "from-blue-500 to-violet-600", badge: null },
-  { title: "صانع فواتير إلكترونية", desc: "إنشاء وتخصيص فواتير ضريبية A4 معتمدة مع الشعار والختم وحساب الضريبة وحفظ محلي آمن", href: "/invoice-generator", icon: ReceiptText, color: "from-emerald-500 to-teal-600", badge: "احترافي" },
-  { title: "محول ومحرر الصور", desc: "تحويل صيغ الصور وتغيير المقاسات وضغطها بأعلى جودة وبشكل فوري داخل المتصفح", href: "/image-converter", icon: ImageIcon, color: "from-sky-500 to-cyan-600", badge: "سريع" },
-  { title: "ضغط وتصغير الصور", desc: "ضغط مجموعة صور إلى الحجم المطلوب مع التحكم بالجودة والأبعاد", href: "/image-tools", icon: ImageDown, color: "from-fuchsia-500 to-violet-600", badge: "جديد" },
-  { title: "تحويل PowerPoint إلى PDF", desc: "تحويل PPT وPPTX مع تحديد الشرائح وجودة التصدير", href: "/ppt-to-pdf", icon: Presentation, color: "from-orange-500 to-rose-600", badge: "جديد" },
-  { title: "تحويل Excel إلى PDF", desc: "تحويل XLSX وXLS وCSV مع إعدادات الطباعة", href: "/excel-to-pdf", icon: FileSpreadsheet, color: "from-emerald-500 to-green-600", badge: "جديد" },
-];
+type CategoryFilter = ToolCategory | "all";
+
+const CATEGORIES: CategoryFilter[] = ["all", "edit", "convert", "images", "other"];
 
 export default function HomeTool() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<CategoryFilter>("all");
+
+  const visibleTools = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return TOOLS.filter((tool) => {
+      if (category !== "all" && tool.category !== category) return false;
+      if (!normalized) return true;
+      return `${tool.title} ${tool.desc}`.toLowerCase().includes(normalized);
+    });
+  }, [query, category]);
+
   return (
-    <div className="min-h-screen bg-[#070b12] text-slate-100 font-sans relative flex flex-col justify-between" dir="rtl">
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-3 py-8 space-y-10 flex-1 w-full">
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-bold">
-            <Zap className="w-3.5 h-3.5" /> منصة أدوات PDF السريعة
+    <div className="relative flex min-h-screen flex-col justify-between bg-[#070b12] font-sans text-slate-100" dir="rtl">
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-10 px-3 py-8">
+        <div className="mx-auto max-w-2xl space-y-3 text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/20 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400">
+            <Zap className="h-3.5 w-3.5" /> منصة أدوات PDF السريعة
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+          <h1 className="text-2xl font-black leading-tight text-white sm:text-4xl">
             الحل الشامل لمعالجة وتحرير ملفات <span className="text-purple-400">PDF</span>
           </h1>
-          <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-            مجموعة أدوات PDF الشاملة لتعديل ودمج وضغط وتحويل وطباعة ملفات PDF والصور أونلاين مجاناً وبكل سهولة.
+          <p className="text-sm leading-relaxed text-slate-300">
+            مجموعة أدوات PDF الشاملة لتعديل ودمج وضغط وتحويل وطباعة ملفات PDF
+            والصور أونلاين مجاناً وبكل سهولة.
           </p>
         </div>
 
-        {/* Tools Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {tools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <Link
-                key={tool.href}
-                href={tool.href}
-                className="group bg-slate-950/70 hover:bg-slate-900/90 border border-slate-800/80 hover:border-purple-500/50 rounded-2xl p-4 flex flex-col justify-between transition-all duration-200 active:scale-95 shadow-lg relative overflow-hidden"
-              >
-                {tool.badge && (
-                  <span className="absolute top-2.5 left-2.5 px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-[9px] font-black text-purple-300">
-                    {tool.badge}
-                  </span>
-                )}
-                <div>
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center text-white shadow-md mb-2.5 group-hover:scale-105 transition-transform`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white group-hover:text-purple-300 transition-colors">
-                    {tool.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                    {tool.desc}
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <section aria-labelledby="tools-heading" className="space-y-4">
+          <h2 id="tools-heading" className="text-lg font-black text-white">
+            أدوات PDF والصور
+          </h2>
 
-        {/* Features Info */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-4">
-          <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-4 space-y-2">
-            <div className="p-2 w-fit rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-              <Lock className="w-4 h-4" />
+          <div className="space-y-3">
+            <label className="relative block">
+              <span className="sr-only">ابحث عن أداة</span>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="ابحث عن أداة… مثال: دمج، ضغط، فاتورة"
+                className="w-full rounded-2xl border border-slate-800 bg-slate-950/80 py-3 pl-4 pr-10 text-sm text-white placeholder:text-slate-400 focus:border-purple-500 focus:outline-none"
+              />
+            </label>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="تصنيفات الأدوات">
+              {CATEGORIES.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setCategory(item)}
+                  aria-pressed={category === item}
+                  className={`rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition ${
+                    category === item
+                      ? "border-purple-500 bg-purple-600 text-white"
+                      : "border-slate-800 bg-slate-950/70 text-slate-200 hover:border-purple-500/50"
+                  }`}
+                >
+                  {CATEGORY_LABELS[item]}
+                </button>
+              ))}
             </div>
-            <h3 className="font-bold text-xs sm:text-sm text-white">حماية وخصوصية تامة</h3>
-            <p className="text-[11px] text-slate-400 leading-relaxed">معالجة محلية وسحابية آمنة ومشفرة لحماية خصوصيتك، مع توضيح طريقة المعالجة في صفحة كل أداة.</p>
           </div>
-          <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-4 space-y-2">
-            <div className="p-2 w-fit rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-              <Zap className="w-4 h-4" />
+
+          {visibleTools.length === 0 ? (
+            <p className="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 text-center text-sm text-slate-300">
+              لا توجد أداة مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {visibleTools.map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <Link
+                    key={tool.href}
+                    href={tool.href}
+                    className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-950/70 p-4 shadow-lg transition-all duration-200 hover:border-purple-500/50 hover:bg-slate-900/90 active:scale-95"
+                  >
+                    <div>
+                      <div
+                        className={`mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${tool.color} text-white shadow-md transition-transform group-hover:scale-105`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <h3 className="text-sm font-bold text-white transition-colors group-hover:text-purple-300">
+                        {tool.title}
+                      </h3>
+                      <p className="mt-1 text-[13px] leading-6 text-slate-300">
+                        {tool.desc}
+                      </p>
+                    </div>
+                    <span
+                      className={`mt-3 inline-block w-fit rounded-md border px-1.5 py-0.5 text-[11px] font-black ${
+                        tool.processing === "local"
+                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                          : "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                      }`}
+                    >
+                      {PROCESSING_LABELS[tool.processing]}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
-            <h3 className="font-bold text-xs sm:text-sm text-white">معالجة فورية فائقة</h3>
-            <p className="text-[11px] text-slate-400 leading-relaxed">تنفيذ العمليات في أجزاء من الثانية دون انتظار رفع أو تنزيل المستندات.</p>
-          </div>
-          <div className="bg-slate-950/50 border border-slate-900 rounded-2xl p-4 space-y-2">
-            <div className="p-2 w-fit rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-              <Globe2 className="w-4 h-4" />
+          )}
+        </section>
+
+        <section aria-labelledby="features-heading" className="space-y-4 pt-2">
+          <h2 id="features-heading" className="text-lg font-black text-white">
+            لماذا APDF؟
+          </h2>
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+            <div className="space-y-2 rounded-2xl border border-slate-900 bg-slate-950/50 p-4">
+              <div className="w-fit rounded-xl border border-purple-500/20 bg-purple-500/10 p-2 text-purple-400">
+                <Lock className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">خصوصية واضحة لكل أداة</h3>
+              <p className="text-[13px] leading-6 text-slate-300">
+                أغلب الأدوات تعالج ملفاتك محليًا داخل متصفحك، وبعض أدوات التحويل
+                ترسل الملف إلى Adobe PDF Services. نوضّح طريقة المعالجة على بطاقة
+                كل أداة وفي أعلى صفحتها قبل الرفع.
+              </p>
             </div>
-            <h3 className="font-bold text-xs sm:text-sm text-white">مجاني بدون تسجيل</h3>
-            <p className="text-[11px] text-slate-400 leading-relaxed">استخدم كل الوظائف عبر الهواتف الذكية وأجهزة الحاسوب بدون رسوم اشتراك.</p>
+            <div className="space-y-2 rounded-2xl border border-slate-900 bg-slate-950/50 p-4">
+              <div className="w-fit rounded-xl border border-purple-500/20 bg-purple-500/10 p-2 text-purple-400">
+                <Zap className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">معالجة سريعة</h3>
+              <p className="text-[13px] leading-6 text-slate-300">
+                الأدوات المحلية تعمل مباشرة على جهازك، وأدوات Adobe تعتمد سرعتها
+                على حجم الملف واتصالك بالإنترنت.
+              </p>
+            </div>
+            <div className="space-y-2 rounded-2xl border border-slate-900 bg-slate-950/50 p-4">
+              <div className="w-fit rounded-xl border border-purple-500/20 bg-purple-500/10 p-2 text-purple-400">
+                <Globe2 className="h-4 w-4" />
+              </div>
+              <h3 className="text-sm font-bold text-white">مجاني بدون تسجيل</h3>
+              <p className="text-[13px] leading-6 text-slate-300">
+                استخدم الأدوات عبر الهواتف الذكية وأجهزة الحاسوب بدون حساب أو
+                اشتراك.
+              </p>
+            </div>
           </div>
         </section>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 mt-8 bg-slate-950/70">
-        <div className="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} apdf.app - جميع الحقوق محفوظة.</p>
-          <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-purple-400 transition-colors">سياسة الخصوصية</Link>
-            <Link href="/terms" className="hover:text-purple-400 transition-colors">شروط الاستخدام</Link>
-            <Link href="/about" className="hover:text-purple-400 transition-colors">من نحن</Link>
-            <Link href="/contact" className="hover:text-purple-400 transition-colors">اتصل بنا</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

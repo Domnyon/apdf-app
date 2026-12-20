@@ -105,14 +105,14 @@ export default function ImageConverterPage() {
         </nav>
 
         <header className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600/10 border border-blue-500/20 text-3xl mb-2 text-blue-400 shadow-lg shadow-blue-500/5">
-            🔄
+          <div className="inline-flex items-center justify-center px-4 h-16 rounded-2xl bg-blue-600/10 border border-blue-500/20 text-sm font-black mb-2 text-blue-300 shadow-lg shadow-blue-500/5">
+            JPG ⇄ PNG
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-            محول صيغ الصور الذكي أونلاين
+            محول صيغ الصور أونلاين
           </h1>
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-400">
-            حول صورك مجاناً بين صيغ JPG و PNG و WebP محلياً داخل متصفحك بسرعة فائقة وبأعلى دقة ودون رفع أي ملف إلى السيرفر.
+            حول صورك مجاناً بين صيغ JPG و PNG و WebP محلياً داخل متصفحك داخل متصفحك دون رفع أي ملف إلى السيرفر، مع التحكم بجودة الإخراج.
           </p>
         </header>
 

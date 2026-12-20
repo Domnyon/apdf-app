@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Send, CheckCircle2, Clock, ShieldCheck, MessageSquare, AlertCircle, Loader2 } from "lucide-react";
+import { Send, CheckCircle2, Clock, ShieldCheck, MessageSquare, AlertCircle, Loader2 } from "lucide-react";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
@@ -54,13 +53,6 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-[#070b12] text-slate-100 font-sans relative flex flex-col justify-between" dir="rtl">
-      {/* Header */}
-      <header className="max-w-4xl mx-auto w-full px-4 py-4 flex items-center justify-between border-b border-slate-900">
-        <Link href="/" className="flex items-center gap-2 text-xs font-semibold text-purple-400 hover:text-purple-300 transition-colors">
-          <ArrowRight className="w-4 h-4" /> العودة للرئيسية
-        </Link>
-        <span className="font-black text-lg tracking-tight text-white">apdf<span className="text-purple-400">.app</span></span>
-      </header>
 
       {/* Main Content */}
       <main className="max-w-2xl mx-auto px-4 py-10 space-y-8 flex-1 w-full">
@@ -70,7 +62,11 @@ export default function ContactPage() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">اتصل بنا</h1>
           <p className="text-xs text-slate-400">
-            أرسل استفسارك وسيقوم فريق الدعم بالرد مباشرة على بريدك الإلكتروني
+            أرسل استفسارك وسيقوم فريق الدعم بالرد مباشرة على بريدك الإلكتروني،
+            أو راسلنا مباشرة على{" "}
+            <a href="mailto:apdfapp@gmail.com" dir="ltr" className="font-bold text-purple-300 underline decoration-purple-500/50 underline-offset-4 hover:text-purple-200">
+              apdfapp@gmail.com
+            </a>
           </p>
         </div>
 
@@ -180,15 +176,11 @@ export default function ContactPage() {
             <div className="flex items-center gap-2 text-white font-bold text-xs">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> سرية وأمان
             </div>
-            <p className="text-[11px] text-slate-400">تظل بياناتك ومراسلاتك مشفرة ومحمية بالكامل.</p>
+            <p className="text-[11px] text-slate-400">تُرسل رسالتك عبر خدمة نماذج خارجية؛ لا ترسل بيانات شديدة الحساسية.</p>
           </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 py-6 bg-slate-950/70 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} apdf.app - جميع الحقوق محفوظة.
-      </footer>
     </div>
   );
 }

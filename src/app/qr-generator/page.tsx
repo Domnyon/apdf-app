@@ -48,8 +48,8 @@ type ContentValues = {
 };
 
 const initialContent: ContentValues = {
-  url: 'https://apdf.app',
-  text: 'مرحبًا بك في apdf',
+  url: '',
+  text: '',
   firstName: '',
   lastName: '',
   contactPhone: '',
@@ -329,6 +329,10 @@ export default function QRGeneratorPage() {
   };
 
   const downloadQRCode = async (extension: 'png' | 'svg') => {
+    if (!payload.trim()) {
+      setExportError('أدخل المحتوى أولًا قبل تنزيل رمز QR.');
+      return;
+    }
     if (!qrCodeRef.current) {
       setExportError('جارٍ تجهيز رمز QR، يرجى المحاولة بعد لحظة.');
       return;

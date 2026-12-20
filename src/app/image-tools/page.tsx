@@ -8,8 +8,7 @@ import {
   ChevronDown,
   Download,
   FileArchive,
-  Image as ImageIcon,
-  LoaderCircle,
+  Image as  LoaderCircle,
   LockKeyhole,
   Minimize2,
   RotateCcw,
@@ -871,16 +870,6 @@ export default function ImageToolsPage() {
           ))}
         </section>
 
-        <footer className="flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
-          <span className="inline-flex items-center gap-2">
-            <LockKeyhole size={14} />
-            ضغط محلي — صورك تبقى على جهازك
-          </span>
-          <Link href="/" className="inline-flex items-center gap-1 transition hover:text-blue-300">
-            <ImageIcon size={14} />
-            جميع أدوات APDF
-          </Link>
-        </footer>
       </div>
     </main>
   );

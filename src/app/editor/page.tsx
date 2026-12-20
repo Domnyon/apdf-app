@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/editor" },
   title: "توقيع وختم PDF أونلاين مجاناً | APDF",
   description:
-    "أضف نصوصاً وتوقيعات وملاحظات إلى مستندات PDF عبر المتصفح، ثم احفظ نسخة معدلة على جهازك.",
+    "أضف نصوصاً وتوقيعات وملاحظات إلى مستندات PDF، ثم نزّل نسخة معدلة جاهزة على جهازك.",
 };
 
 export default function EditorPage() {

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/merge" },
   title: "دمج ملفات PDF أونلاين مجاناً وترتيب الصفحات | APDF",
   description:
-    "ادمج عدة ملفات PDF في ملف واحد منظم بسرعة وأمان مع إمكانية ترتيب الصفحات بسهولة داخل المتصفح.",
+    "ادمج عدة ملفات PDF في ملف واحد منظم بسرعة، مع ترتيب الصفحات بسهولة وتنزيل النتيجة جاهزة.",
 };
 
 export default function MergePage() {

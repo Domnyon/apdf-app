@@ -2,22 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { TOOLS, toolByHref } from "./tool-catalog";
+import { toolByHref, type ToolInfo } from "./tool-catalog";
 
-/** Related tools (same category first) shown at the bottom of tool pages. */
+/** Functionally related tools shown at the bottom of tool pages. */
 export default function RelatedTools() {
   const pathname = usePathname();
   const current = pathname ? toolByHref(pathname) : undefined;
   if (!current) return null;
 
-  const related = [
-    ...TOOLS.filter(
-      (tool) => tool.href !== current.href && tool.category === current.category,
-    ),
-    ...TOOLS.filter(
-      (tool) => tool.href !== current.href && tool.category !== current.category,
-    ),
-  ].slice(0, 4);
+  const related = current.related
+    .map((href) => toolByHref(href))
+    .filter((tool): tool is ToolInfo => tool !== undefined && tool.href !== current.href)
+    .slice(0, 4);
 
   return (
     <section

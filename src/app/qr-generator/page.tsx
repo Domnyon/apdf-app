@@ -143,6 +143,29 @@ function buildPayload(type: ContentType, values: ContentValues) {
   }
 }
 
+function hasMeaningfulContent(type: ContentType, values: ContentValues) {
+  switch (type) {
+    case 'url':
+      return values.url.trim().length > 0;
+    case 'text':
+      return values.text.trim().length > 0;
+    case 'vcard':
+      return [
+        values.firstName,
+        values.lastName,
+        values.contactPhone,
+        values.contactEmail,
+        values.organization,
+      ].some((value) => value.trim().length > 0);
+    case 'wifi':
+      return values.ssid.trim().length > 0;
+    case 'email':
+      return values.emailTo.trim().length > 0;
+    case 'phone':
+      return values.phoneNumber.replace(/\D/g, '').length > 0;
+  }
+}
+
 function presetLogoData(mark: string, color: string) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="38" fill="${color}"/><text x="80" y="106" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="700" fill="#fff">${mark}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -213,6 +236,7 @@ export default function QRGeneratorPage() {
     () => buildPayload(contentType, content),
     [content, contentType]
   );
+  const hasContent = hasMeaningfulContent(contentType, content);
   const dotsGradient = useMemo(
     () => ({
       type: 'linear' as const,
@@ -329,7 +353,7 @@ export default function QRGeneratorPage() {
   };
 
   const downloadQRCode = async (extension: 'png' | 'svg') => {
-    if (!payload.trim()) {
+    if (!hasContent) {
       setExportError('أدخل المحتوى أولًا قبل تنزيل رمز QR.');
       return;
     }
@@ -848,16 +872,18 @@ export default function QRGeneratorPage() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <button
                       type="button"
+                      disabled={!hasContent}
                       onClick={() => void downloadQRCode('png')}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/30 transition hover:bg-blue-500"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/30 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                     >
                       <Download size={17} />
                       تنزيل PNG
                     </button>
                     <button
                       type="button"
+                      disabled={!hasContent}
                       onClick={() => void downloadQRCode('svg')}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm font-bold text-slate-200 transition hover:border-blue-500 hover:text-white"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm font-bold text-slate-200 transition hover:border-blue-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Download size={17} />
                       تنزيل SVG
@@ -889,14 +915,23 @@ export default function QRGeneratorPage() {
                     <div
                       ref={qrContainerRef}
                       aria-label="معاينة رمز QR"
+                      aria-hidden={!hasContent}
                       className={`flex h-full w-full items-center justify-center [&>canvas]:!h-full [&>canvas]:!w-full [&>svg]:!h-full [&>svg]:!w-full ${
                         qrReady ? '' : 'animate-pulse'
-                      }`}
+                      } ${hasContent ? '' : 'hidden'}`}
                     />
+                    {!hasContent && (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-center">
+                        <QrCode aria-hidden="true" className="h-16 w-16 text-slate-300" />
+                        <p className="max-w-[220px] text-sm font-bold leading-6 text-slate-500">
+                          أدخل المحتوى أولًا، وسيظهر رمز QR هنا جاهزًا للتنزيل.
+                        </p>
+                      </div>
+                    )}
                   </div>
-                  {!payload.trim() && (
+                  {!hasContent && (
                     <p className="mt-3 text-center text-xs text-amber-300">
-                      أدخل المحتوى المطلوب لتحديث رمزك.
+                      لا يوجد رمز بعد؛ أدخل المحتوى لتفعيل المعاينة والتنزيل.
                     </p>
                   )}
                   <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-500/15 bg-emerald-500/5 p-3 text-xs leading-5 text-emerald-200/80">
@@ -905,16 +940,18 @@ export default function QRGeneratorPage() {
                   </div>
                   <button
                     type="button"
+                    disabled={!hasContent}
                     onClick={() => void downloadQRCode('png')}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-blue-600 to-violet-600 px-5 py-4 font-bold text-white shadow-lg shadow-blue-950/40 transition hover:brightness-110"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-blue-600 to-violet-600 px-5 py-4 font-bold text-white shadow-lg shadow-blue-950/40 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                   >
                     <Download size={19} />
                     تنزيل QR Code · PNG
                   </button>
                   <button
                     type="button"
+                    disabled={!hasContent}
                     onClick={() => void downloadQRCode('svg')}
-                    className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                    className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Download size={16} />
                     تنزيل بصيغة SVG للطباعة

@@ -1662,7 +1662,7 @@ export default function EditorTool() {
                 <h3 className="text-xs font-bold text-purple-300 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> هل أحتاج لتحميل برامج إضافية لتوقيع الأوراق؟
                 </h3>
-                <p className="text-slate-400 text-xs pr-5">لا تحتاج لأي تطبيق أو اشتراك، المحرر يعمل بالكامل عبر المتصفح على آيفون، أندرويد، والكمبيوتر المكتبي.</p>
+                <p className="text-slate-400 text-xs pr-5">لا تحتاج لأي تطبيق أو اشتراك، والمحرر يعمل بسلاسة على آيفون وأندرويد والكمبيوتر المكتبي.</p>
               </div>
             </div>
           </div>

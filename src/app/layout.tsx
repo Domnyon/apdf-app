@@ -38,7 +38,7 @@ export default async function RootLayout({
   return (
     <html lang="ar" dir="rtl" className="w-full max-w-full overflow-x-hidden">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased w-full max-w-full overflow-x-hidden`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased w-full max-w-full overflow-x-hidden bg-[#070b12]`}
       >
         <SiteToolLinks />
         <ProcessingNotice />

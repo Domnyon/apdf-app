@@ -279,7 +279,7 @@ export default function EditorTool() {
       })
       .catch(() => {
         if (active) {
-          setSavedMarkNotice("تعذر قراءة المحفوظات المحلية في هذا المتصفح.");
+          setSavedMarkNotice("تعذر قراءة العناصر المحفوظة في هذا المتصفح.");
           setSavedMarkNoticeIsError(true);
         }
       })
@@ -540,13 +540,13 @@ export default function EditorTool() {
       savedMarkPreviewUrlsRef.current.set(mark.id, previewUrl);
       setSavedMarkPreviews(Object.fromEntries(savedMarkPreviewUrlsRef.current));
       setSavedMarks((current) => [mark, ...current.filter((savedMark) => savedMark.id !== mark.id)]);
-      setSavedMarkNotice("حُفظ العنصر في هذا المتصفح فقط، ولن يُرسل إلى خوادم الموقع.");
+      setSavedMarkNotice("حُفظ العنصر، ويمكنك إعادة استخدامه في أي وقت.");
       setSavedMarkNoticeIsError(false);
     } catch (error) {
       setSavedMarkNotice(
         error instanceof Error
           ? error.message
-          : `تعذر حفظ ${kind === "signature" ? "التوقيع" : "الختم"} محلياً.`,
+          : `تعذر حفظ ${kind === "signature" ? "التوقيع" : "الختم"}.`,
       );
       setSavedMarkNoticeIsError(true);
     }
@@ -624,10 +624,10 @@ export default function EditorTool() {
           )}
         </div>
         <p className="text-[11px] leading-relaxed text-slate-400">
-          تحفظ الصور في مساحة هذا المتصفح فقط، ولا تُرفع أو تُحفظ على خوادم الموقع. الحد الأقصى للصورة {Math.floor(MAX_SAVED_MARK_BYTES / (1024 * 1024))} ميجابايت، ويمكنك استخدامها أو حذفها في أي وقت.
+          تُحفظ الصور لتعيد استخدامها لاحقًا. الحد الأقصى للصورة {Math.floor(MAX_SAVED_MARK_BYTES / (1024 * 1024))} ميجابايت، ويمكنك استخدامها أو حذفها في أي وقت.
         </p>
         {savedMarksLoading ? (
-          <p className="text-xs text-slate-500">جارٍ تحميل المحفوظات المحلية...</p>
+          <p className="text-xs text-slate-500">جارٍ تحميل العناصر المحفوظة...</p>
         ) : marks.length === 0 ? (
           <p className="text-xs text-slate-500">لا توجد {label} محفوظة على هذا المتصفح.</p>
         ) : (
@@ -1404,7 +1404,7 @@ export default function EditorTool() {
                           onClick={saveSignature}
                           className="bg-purple-500 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold"
                         >
-                          اعتماد وحفظ محلياً
+                          اعتماد وحفظ
                         </button>
                         <button
                           onClick={() => {
@@ -1422,7 +1422,7 @@ export default function EditorTool() {
                       <label className="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-purple-500/50 bg-slate-950/70 text-center cursor-pointer hover:border-purple-400 transition">
                         <UploadCloud className="w-7 h-7 text-purple-400" />
                         <span className="text-sm font-bold text-slate-200">اختر صورة توقيع من جهازك</span>
-                        <span className="text-[11px] text-slate-500">PNG أو JPG — ستتم إضافتها للمستند وحفظها محلياً</span>
+                        <span className="text-[11px] text-slate-500">PNG أو JPG — ستتم إضافتها للمستند وحفظها لإعادة الاستخدام</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -1627,8 +1627,8 @@ export default function EditorTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-bold text-white">معالجة محلية داخل المتصفح</h3>
-                  <p className="text-slate-400">تُنفذ تعديلات هذه الأداة في متصفحك ولا تتطلب رفع المستند إلى خادم لمعالجة التغييرات.</p>
+                  <h3 className="font-bold text-white">توقيع وختم بجودة عالية</h3>
+                  <p className="text-slate-400">أضف توقيعك وختمك ونصوصك فوق الصفحات واحفظ نسخة نهائية جاهزة للإرسال.</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">

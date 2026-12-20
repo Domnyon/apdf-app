@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Globe2, Lock, Search, Zap } from "lucide-react";
 import {
   CATEGORY_LABELS,
-  PROCESSING_LABELS,
   TOOLS,
   type ToolCategory,
 } from "@/components/tool-catalog";
@@ -109,15 +108,6 @@ export default function HomeTool() {
                         {tool.desc}
                       </p>
                     </div>
-                    <span
-                      className={`mt-3 inline-block w-fit rounded-md border px-1.5 py-0.5 text-[11px] font-black ${
-                        tool.processing === "local"
-                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                          : "border-amber-500/40 bg-amber-500/10 text-amber-300"
-                      }`}
-                    >
-                      {PROCESSING_LABELS[tool.processing]}
-                    </span>
                   </Link>
                 );
               })}
@@ -134,11 +124,10 @@ export default function HomeTool() {
               <div className="w-fit rounded-xl border border-purple-500/20 bg-purple-500/10 p-2 text-purple-400">
                 <Lock className="h-4 w-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">خصوصية واضحة لكل أداة</h3>
+              <h3 className="text-sm font-bold text-white">أدوات تعمل بإتقان</h3>
               <p className="text-[13px] leading-6 text-slate-300">
-                أغلب الأدوات تعالج ملفاتك محليًا داخل متصفحك، وبعض أدوات التحويل
-                ترسل الملف إلى Adobe PDF Services. نوضّح طريقة المعالجة على بطاقة
-                كل أداة وفي أعلى صفحتها قبل الرفع.
+                كل أداة مصممة لتنجز مهمتها بجودة عالية ونتيجة جاهزة للاستخدام
+                مباشرة، دون خطوات معقدة.
               </p>
             </div>
             <div className="space-y-2 rounded-2xl border border-slate-900 bg-slate-950/50 p-4">
@@ -147,8 +136,8 @@ export default function HomeTool() {
               </div>
               <h3 className="text-sm font-bold text-white">معالجة سريعة</h3>
               <p className="text-[13px] leading-6 text-slate-300">
-                الأدوات المحلية تعمل مباشرة على جهازك، وأدوات Adobe تعتمد سرعتها
-                على حجم الملف واتصالك بالإنترنت.
+                ابدأ فورًا واحصل على نتيجتك بسرعة، وتعتمد مدة الإنجاز على حجم
+                الملف وعدد صفحاته.
               </p>
             </div>
             <div className="space-y-2 rounded-2xl border border-slate-900 bg-slate-950/50 p-4">

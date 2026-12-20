@@ -409,9 +409,9 @@ export default function MergeTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-bold text-white">معالجة محلية داخل المتصفح</h3>
+                  <h3 className="font-bold text-white">نتيجة جاهزة بجودة عالية</h3>
                   <p className="text-slate-400">
-                    تتم عملية دمج وتنسيق الصفحات داخلياً في متصفحك عبر معالج جهازك، دون إرسال ملفاتك إلى أي خوادم خارجية.
+                    رتّب الصفحات وادمج ملفاتك في مستند واحد منظم جاهز للتنزيل.
                   </p>
                 </div>
               </div>

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/word" },
   title: "محرر وورد مجاني أونلاين | APDF",
   description:
-    "اكتب وحرر مستنداتك محلياً في المتصفح مع دعم كامل للعربية وRTL، واستورد أو صدّر ملفات Word وPDF مع الحفاظ على خصوصيتك.",
+    "اكتب وحرر مستنداتك مع دعم كامل للعربية وRTL، واستورد أو صدّر ملفات Word وPDF بجودة ممتازة.",
 };
 
 export default function WordPage() {

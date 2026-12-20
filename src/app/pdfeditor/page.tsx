@@ -912,7 +912,7 @@ export default function PdfEditorPage() {
               اضغط لاختيار ملف PDF
             </span>
             <span className="text-xs text-slate-500">
-              تُجرى المعالجة محلياً في متصفحك
+              أضف النص وعبّئ النماذج ثم نزّل نسختك
             </span>
           </button>
         )}

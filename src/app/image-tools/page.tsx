@@ -358,7 +358,7 @@ export default function ImageToolsPage() {
           </h1>
           <p className="mx-auto max-w-3xl text-sm leading-7 text-slate-400 sm:text-base">
             اضغط صورة واحدة أو مجموعة صور دفعة واحدة، وحدد الحجم أو الجودة والأبعاد المناسبة.
-            تتم المعالجة بالكامل داخل متصفحك ولا تُرفع صورك إلى أي خادم.
+            حدد الحجم المستهدف واحصل على صور أخف بجودة ممتازة.
           </p>
         </header>
 
@@ -554,7 +554,7 @@ export default function ImageToolsPage() {
                       {activeImage.status === 'processing' && (
                         <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-4" role="status" aria-live="polite">
                           <div className="flex items-center justify-between text-xs text-slate-300">
-                            <span>ضغط الصورة محليًا...</span>
+                            <span>جارٍ ضغط الصورة...</span>
                             <span dir="ltr">{activeImage.progress}%</span>
                           </div>
                           <div className="h-2 overflow-hidden rounded-full bg-slate-800">
@@ -718,7 +718,7 @@ export default function ImageToolsPage() {
 
                     <p className="flex items-center gap-2 text-xs text-slate-500">
                       <LockKeyhole size={14} className="shrink-0 text-emerald-400" />
-                      لا تُرفع الصور إلى الخادم؛ الضغط يتم في متصفحك.
+                      عاين النتيجة وقارن الحجم قبل التنزيل.
                     </p>
 
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -811,7 +811,7 @@ export default function ImageToolsPage() {
           {[
             { icon: Zap, title: 'ضغط سريع ودفعي', desc: 'عالج مجموعة صور واحدة تلو الأخرى' },
             { icon: Minimize2, title: 'تحكم دقيق بالحجم', desc: 'أهداف 100 و200 و500 كيلوبايت' },
-            { icon: LockKeyhole, title: 'خصوصية تامة', desc: 'صورك لا تُرسل إلى أي خادم' },
+            { icon: LockKeyhole, title: 'معاينة قبل التنزيل', desc: 'قارن الحجم والجودة قبل الحفظ' },
           ].map(({ icon: Icon, title, desc }) => (
             <article key={title} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
               <Icon size={20} className="text-blue-300" />
@@ -853,9 +853,9 @@ export default function ImageToolsPage() {
                 'نعم، اختر عدة ملفات أو اسحبها إلى منطقة الرفع، ثم اضغط «ضغط كل الصور». تتم معالجتها بالتتابع ويمكن تنزيل نتائجها منفردة أو كملف ZIP.',
             },
             {
-              question: 'هل صورك تُرفع إلى خادم؟',
+              question: 'هل أستطيع معاينة الصورة قبل تنزيلها؟',
               answer:
-                'لا. قراءة الصورة وضغطها ومعاينة النتيجة تتم محليًا داخل المتصفح، ولا نرسل ملفاتك إلى خوادمنا.',
+                'نعم، تعرض الأداة معاينة للنتيجة وحجمها الجديد لتقرر قبل التنزيل أو تعديل الإعدادات.',
             },
           ].map(({ question, answer }) => (
             <details key={question} className="group rounded-xl border border-slate-800 bg-slate-900/60">

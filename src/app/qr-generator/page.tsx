@@ -400,8 +400,8 @@ export default function QRGeneratorPage() {
             منشئ رمز QR الاحترافي
           </h1>
           <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
-            صمّم رمزك الخاص، أضف شعارك، ثم نزّله بجودة عالية. تتم معالجة بياناتك
-            محليًا داخل المتصفح ولا يتم رفعها إلى أي خادم.
+            صمّم رمزك الخاص، أضف شعارك وألوانك، ثم نزّله بجودة عالية جاهزًا
+            للطباعة والمشاركة.
           </p>
         </header>
 
@@ -901,7 +901,7 @@ export default function QRGeneratorPage() {
                   )}
                   <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-500/15 bg-emerald-500/5 p-3 text-xs leading-5 text-emerald-200/80">
                     <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" />
-                    <span>خصوصيتك محفوظة — إنشاء الرمز يتم على جهازك دون رفع بياناتك.</span>
+                    <span>معاينة فورية لرمزك أثناء التصميم قبل التنزيل.</span>
                   </div>
                   <button
                     type="button"

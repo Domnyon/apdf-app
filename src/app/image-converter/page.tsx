@@ -112,7 +112,7 @@ export default function ImageConverterPage() {
             محول صيغ الصور أونلاين
           </h1>
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-400">
-            حول صورك مجاناً بين صيغ JPG و PNG و WebP محلياً داخل متصفحك داخل متصفحك دون رفع أي ملف إلى السيرفر، مع التحكم بجودة الإخراج.
+            حوّل صورك مجاناً بين صيغ JPG وPNG وWebP مع التحكم الكامل بجودة الإخراج.
           </p>
         </header>
 
@@ -262,9 +262,9 @@ export default function ImageConverterPage() {
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
             <span className="text-2xl">🔒</span>
-            <h3 className="font-bold text-white text-base">أمان وخصوصية 100%</h3>
+            <h3 className="font-bold text-white text-base">جودة إخراج ممتازة</h3>
             <p className="text-sm text-slate-400 leading-relaxed">
-              تتم عملية التحويل مباشرة عبر محرك المتصفح على جهازك الشخصي دون رفع صورك إلى أي خادم خارجي.
+              تحويل دقيق يحافظ على ألوان الصورة وتفاصيلها مع إمكانية ضبط الجودة قبل التنزيل.
             </p>
           </div>
 
@@ -310,11 +310,11 @@ export default function ImageConverterPage() {
 
             <details className="group bg-slate-900/60 border border-slate-800 rounded-xl p-4 cursor-pointer">
               <summary className="font-semibold text-slate-200 group-hover:text-blue-400 transition-colors list-none flex justify-between items-center">
-                <span>هل يتم تخزين صوري على الموقع؟</span>
+                <span>هل تتأثر جودة الصورة بعد التحويل؟</span>
                 <span className="text-blue-500 font-bold transition-transform group-open:rotate-180">↓</span>
               </summary>
               <p className="mt-3 text-sm text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                نهائياً، المعالجة تتم محلياً بالكامل عبر HTML5 Canvas داخل متصفحك دون إرسال البيانات لأي خادم.
+                يمكنك اختيار جودة الإخراج بنفسك؛ الجودة الأعلى تحافظ على تفاصيل أكثر وحجم ملف أكبر.
               </p>
             </details>
           </div>

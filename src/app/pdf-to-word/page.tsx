@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pdf-to-word" },
   title: "تحويل PDF إلى Word عربي قابل للتعديل بدقة | APDF",
   description:
-    "حوّل مستندات PDF إلى ملفات DOCX عبر Adobe PDF Services باتصال HTTPS/TLS. تعتمد دقة النصوص العربية والتنسيقات على بنية الملف الأصلي.",
+    "حوّل مستندات PDF إلى ملفات DOCX قابلة للتعديل مع الحفاظ على النصوص العربية والتنسيقات قدر الإمكان.",
 };
 
 export default function PdfToWordPage() {

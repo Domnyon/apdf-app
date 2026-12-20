@@ -577,9 +577,9 @@ export default function ConvertTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-bold text-white">معالجة محلية داخل المتصفح</h3>
+                  <h3 className="font-bold text-white">نتيجة جاهزة بجودة عالية</h3>
                   <p className="text-slate-400">
-                    تتم عمليات التحويل المتاحة في هذه الصفحة داخل المتصفح، دون رفع الملفات لمعالجتها على خوادمنا.
+                    حوّل بين الصيغ المدعومة واحصل على ملفات جاهزة للتنزيل والاستخدام مباشرة.
                   </p>
                 </div>
               </div>

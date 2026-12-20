@@ -410,7 +410,7 @@ export default function WordEditor() {
         setSaveStatus("تم الحفظ تلقائياً");
       } catch (error) {
         console.error("Unable to save the Word draft:", error);
-        setSaveStatus("تعذر الحفظ المحلي");
+        setSaveStatus("تعذر حفظ المسودة");
       }
     }, 350);
     return () => window.clearTimeout(timer);
@@ -621,7 +621,7 @@ export default function WordEditor() {
       <div className="word-editor-ui space-y-1 text-center">
         <h1 className="text-2xl font-black text-white sm:text-3xl">محرر وورد أونلاين</h1>
         <p className="text-[13px] leading-6 text-slate-300">
-          اكتب مستندك أو استورد ملف Word، وستُحفظ مسودتك محليًا في متصفحك. عند
+          اكتب مستندك أو استورد ملف Word، وستُحفظ مسودتك تلقائيًا. عند
           الانتهاء احفظه بصيغة Word أو اطبعه PDF.
         </p>
       </div>

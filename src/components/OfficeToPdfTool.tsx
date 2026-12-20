@@ -372,9 +372,9 @@ function parseCsv(text: string): string[][] {
     blankrows: false,
   });
   if (rows.length === 0) throw new Error("ملف CSV فارغ.");
-  if (rows.length > MAX_CSV_ROWS) throw new Error(`يدعم التحويل المحلي حتى ${MAX_CSV_ROWS} صف في ملف CSV.`);
+  if (rows.length > MAX_CSV_ROWS) throw new Error(`يدعم تحويل CSV حتى ${MAX_CSV_ROWS} صف في الملف.`);
   const columnCount = Math.max(...rows.map((entry) => entry.length));
-  if (columnCount > 60) throw new Error("يدعم التحويل المحلي حتى 60 عموداً في ملف CSV.");
+  if (columnCount > 60) throw new Error("يدعم تحويل CSV حتى 60 عموداً في الملف.");
   return rows.map((entry) => [...entry, ...Array(Math.max(0, columnCount - entry.length)).fill("")]);
 }
 
@@ -712,7 +712,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
       let pdfBytes: Uint8Array;
       if (isCsv) {
         if (!csvRows) throw new Error("تعذر قراءة ملف CSV.");
-        setWorkingMessage("تجهيز صفحات CSV محلياً في المتصفح...");
+        setWorkingMessage("تجهيز صفحات CSV...");
         pdfBytes = await createCsvPdf(csvRows, {
           orientation,
           paper,
@@ -721,7 +721,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
           showPageNumbers,
         });
       } else {
-        setWorkingMessage("رفع الملف مؤقتاً ومعالجته عبر Adobe PDF Services...");
+        setWorkingMessage("جارٍ تحويل الملف...");
         let conversionFile = file;
         if (extension === "xlsx") {
           conversionFile = await prepareXlsx(file, {
@@ -945,7 +945,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
                   </label>
                 </fieldset>
                 {isLegacyXls && <p className="sm:col-span-2 rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs leading-6 text-amber-100">ملفات XLS القديمة تتحول بكل أوراقها وفق إعدادات الملف الأصلية. استخدم XLSX لتطبيق اختيار ورقة العمل وخيارات الطباعة هنا.</p>}
-                {isCsv && <p className="sm:col-span-2 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-xs leading-6 text-emerald-100">يتم تحليل CSV وإنشاء PDF محلياً في المتصفح؛ لا يُرفع الملف إلى الخادم.</p>}
+                {isCsv && <p className="sm:col-span-2 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-xs leading-6 text-emerald-100">يتم تحليل ملف CSV وإنشاء PDF وفق إعدادات الصفحة التي اخترتها.</p>}
               </div>
             )}
 
@@ -977,10 +977,10 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="max-w-xl text-[13px] leading-6 text-slate-200">
                   {config.kind === "presentation"
-                    ? "تتم المعالجة عبر Adobe PDF Services للحفاظ على تنسيق الشرائح؛ يُعاد PDF بالصفحات المحددة ودقة التصدير المختارة."
+                    ? "يُنشأ PDF بالشرائح المحددة ودقة التصدير المختارة مع الحفاظ على تنسيق العرض."
                     : isCsv
-                      ? "CSV يُحوّل محلياً في متصفحك. ملفات Excel تُرفع مشفرة إلى Adobe PDF Services للتحويل، ولا يحتفظ موقعنا بنسخة منها."
-                      : "يرفع الملف عبر رابط Adobe مؤقت ومشفّر؛ لا يُخزّن على خوادم الموقع، ويُطلب حذف أصول التحويل بعد إنجاز المهمة."}
+                      ? "عاين صفحات PDF واضبط الاتجاه وحجم الورق قبل التنزيل."
+                      : "عاين صفحات PDF واضبط الاتجاه وحجم الورق قبل التنزيل."}
                 </p>
                 <div className="flex gap-2">
                   {config.kind === "presentation" && sourcePdf ? (
@@ -1014,7 +1014,7 @@ export default function OfficeToPdfTool({ config }: { config: OfficeToolConfig }
 
         <aside className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-[13px] leading-6 text-slate-200">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-          <p>ملفات PowerPoint وExcel تُرسل مشفرة مباشرة إلى Adobe PDF Services عبر رابط رفع مؤقت؛ لا يحتفظ موقع apdf.app بنسخة من الملف، ويطلب حذف أصول التحويل بعد اكتماله. CSV تتم معالجته محلياً بالكامل. راجع سياسة Adobe قبل رفع مستندات حساسة.</p>
+          <p>راجع المعاينة جيدًا قبل التنزيل، وتأكد من اختيار الشرائح أو ورقة العمل وإعدادات الصفحة المناسبة لملفك.</p>
         </aside>
       </main>
     </div>

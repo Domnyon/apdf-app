@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
   const credentials = await getAdobeCredentials().catch(() => null);
   if (!credentials) {
     return NextResponse.json(
-      { error: "خدمة التحويل غير مهيأة. أضف مفاتيح Adobe PDF Services إلى إعدادات الخادم." },
+      { error: "خدمة التحويل غير متاحة حاليًا. يرجى المحاولة لاحقًا." },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }

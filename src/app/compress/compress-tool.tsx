@@ -541,9 +541,8 @@ export default function CompressTool() {
                 </p>
               )}
               <p className="text-center text-[13px] leading-6 text-slate-300">
-                تتم معالجة الملفات داخل متصفحك دون رفعها إلى خادم. يتم تحويل
-                صفحات PDF إلى صور JPEG؛ لذلك لا يبقى النص قابلاً للتحديد أو البحث
-                في النسخة المضغوطة.
+                تنبيه: يتم تحويل صفحات PDF إلى صور JPEG؛ لذلك لا يبقى النص
+                قابلاً للتحديد أو البحث في النسخة المضغوطة.
               </p>
             </div>
           )}
@@ -600,9 +599,9 @@ export default function CompressTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <div>
-                  <h3 className="font-bold text-white">خصوصية وأمان</h3>
+                  <h3 className="font-bold text-white">جودة مضبوطة</h3>
                   <p className="text-slate-400">
-                    تتم معالجة صفحات PDF في متصفحك باستخدام موارد جهازك، ولا يتطلب الضغط رفع الملف إلى خادم.
+                    اختر مستوى الضغط المناسب ووازن بين حجم الملف ووضوح الصفحات في النتيجة.
                   </p>
                 </div>
               </div>
@@ -635,10 +634,10 @@ export default function CompressTool() {
               </details>
               <details className="rounded-xl border border-slate-900 bg-slate-950/60 p-4">
                 <summary className="cursor-pointer list-none font-bold text-purple-300">
-                  هل يتم رفع ملفي إلى الإنترنت؟
+                  هل تتغير جودة الصفحات بعد الضغط؟
                 </summary>
                 <p className="mt-2 text-xs leading-5 text-slate-400">
-                  لا، تتم قراءة الملف وتحويل صفحاته داخل المتصفح، ولا يتطلب الضغط إرساله إلى خوادمنا.
+                  تعتمد الجودة على مستوى الضغط المختار؛ المستويات الأقوى تصغّر الحجم أكثر وقد تقلل وضوح الصور والنصوص.
                 </p>
               </details>
               <details className="rounded-xl border border-slate-900 bg-slate-950/60 p-4">

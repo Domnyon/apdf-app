@@ -597,9 +597,9 @@ export default function RotateTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <div>
-                  <h3 className="font-bold text-white">خصوصية وأمان</h3>
+                  <h3 className="font-bold text-white">حفظ الاتجاه الجديد</h3>
                   <p className="text-slate-400">
-                    تتم معالجة المستند داخل متصفحك دون رفعه إلى خوادم خارجية.
+                    يُحفظ اتجاه الصفحات الجديد في الملف الناتج ليظهر صحيحًا في أي قارئ PDF.
                   </p>
                 </div>
               </div>

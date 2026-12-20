@@ -408,7 +408,7 @@ export default function PrintPdfTool() {
             </h1>
             <p className="mx-auto max-w-3xl text-xs leading-7 text-slate-400 sm:text-sm">
               ارفع المستند، عاين الصفحات واضبط مقاس الورق، ثم استخدم نافذة الطباعة
-              في جهازك لاختيار أي طابعة متصلة محلياً أو عبر Wi-Fi أو AirPrint.
+              في جهازك لاختيار أي طابعة متصلة مباشرة أو عبر Wi-Fi أو AirPrint.
             </p>
           </div>
 
@@ -691,7 +691,7 @@ export default function PrintPdfTool() {
               [Wifi, "الطباعة اللاسلكية عبر Wi-Fi", "استخدم الطابعات التي يعرضها نظام التشغيل عبر الشبكة أو AirPrint."],
               [Sparkles, "الحفاظ على جودة الألوان", "تعرض المعاينة صوراً واضحة، وتُرسل صفحات PDF المطبوعة بدقة مناسبة."],
               [FileText, "دعم PDF والصور", "اطبع ملفات PDF وصور JPG وPNG وWEBP من مكان واحد."],
-              [ShieldCheck, "معالجة محلية داخل المتصفح", "تتم قراءة الملف وتجهيز صفحات الطباعة داخل متصفحك، ولا يلزم رفعه إلى خادم لمعالجته."],
+              [ShieldCheck, "معاينة دقيقة قبل الطباعة", "راجع الصفحات ومقاس الورق والهوامش قبل إرسال الملف إلى الطابعة."],
             ].map(([Icon, title, description]) => (
               <div
                 key={String(title)}
@@ -731,7 +731,7 @@ export default function PrintPdfTool() {
 
         <div className="flex items-center justify-center gap-2 pb-4 text-[11px] text-slate-500">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          <span>ملفاتك تبقى على جهازك ولا يتم حفظها على الخادم</span>
+          <span>عاين واضبط إعدادات الطباعة ثم اطبع بجودة ممتازة</span>
         </div>
       </main>
     </div>

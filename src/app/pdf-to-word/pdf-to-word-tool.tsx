@@ -298,11 +298,6 @@ export default function PdfToWordTool() {
                 </button>
               )}
 
-              <p className="text-center text-[13px] leading-6 text-slate-200">
-                تتطلب هذه الميزة معالجة سحابية مشفرة عبر Adobe PDF Services
-                واتصال HTTPS/TLS. لا يحتفظ التطبيق بنسخة دائمة من الملف؛ أما
-                الحذف والاحتفاظ لدى Adobe فيخضعان لسياسات الخدمة وشروطها.
-              </p>
             </div>
           )}
         </section>
@@ -381,11 +376,10 @@ export default function PdfToWordTool() {
               <div className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <div>
-                  <h3 className="font-bold text-white">الخصوصية والأمان</h3>
+                  <h3 className="font-bold text-white">نتيجة قابلة للتعديل</h3>
                   <p className="text-slate-400">
-                    تتم المعالجة السحابية المشفرة عبر Adobe باستخدام HTTPS/TLS.
-                    لا يحتفظ التطبيق بنسخة دائمة، بينما يخضع حذف الملفات
-                    المؤقتة ومدة الاحتفاظ بها لسياسات Adobe وشروطها.
+                    احصل على ملف DOCX يمكنك فتحه وتعديل نصوصه وجداوله في
+                    محرر Word المتوافق.
                   </p>
                 </div>
               </div>
@@ -412,10 +406,9 @@ export default function PdfToWordTool() {
                   هل يدعم التحويل اللغة العربية؟
                 </summary>
                 <p className="mt-2 text-xs leading-5 text-slate-400">
-                  يعالج Adobe النص الرقمي الموجود في PDF ويصدره إلى DOCX. قد
-                  تختلف دقة اتجاه النص والخطوط بحسب المستند؛ أما صفحات الصور
-                  الممسوحة فتتطلب OCR باللغة المناسبة، ودعم OCR العربي غير
-                  متاح في إعدادات Adobe Export PDF المستخدمة هنا.
+                  تُستخرج النصوص الرقمية الموجودة في PDF إلى DOCX. قد تختلف
+                  دقة اتجاه النص والخطوط بحسب المستند؛ أما صفحات الصور الممسوحة
+                  فتتطلب تعرفًا ضوئيًا على الحروف باللغة المناسبة.
                 </p>
               </details>
               <details className="rounded-xl border border-slate-900 bg-slate-950/60 p-4">
@@ -433,9 +426,7 @@ export default function PdfToWordTool() {
                   هل الأداة مجانية؟
                 </summary>
                 <p className="mt-2 text-xs leading-5 text-slate-400">
-                  يمكنك استخدام واجهة التحويل دون رسوم من التطبيق. تتم معالجة
-                  الملفات عبر Adobe PDF Services وتخضع الخدمة لحصص الاستخدام
-                  وشروط Adobe.
+                  نعم، يمكنك استخدام أداة التحويل دون رسوم ودون تسجيل حساب.
                 </p>
               </details>
               <details className="rounded-xl border border-slate-900 bg-slate-950/60 p-4">

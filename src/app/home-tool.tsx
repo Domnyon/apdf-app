@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Globe2, Lock, Search, Zap } from "lucide-react";
+import { ArrowLeft, Globe2, Lock, Play, Search, Zap } from "lucide-react";
 import {
   CATEGORY_LABELS,
   TOOLS,
@@ -29,6 +29,24 @@ export default function HomeTool() {
   return (
     <div className="relative flex min-h-screen flex-col justify-between bg-[#070b12] font-sans text-slate-100" dir="rtl">
       <main className="mx-auto w-full max-w-4xl flex-1 space-y-10 px-3 py-8">
+        <a
+          href="https://vid.apdf.app"
+          className="group flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-gradient-to-l from-emerald-950/80 via-slate-950/80 to-slate-950/80 p-4 shadow-lg transition-all duration-200 hover:border-emerald-400/60 active:scale-[0.99]"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-emerald-950 shadow-md transition-transform group-hover:scale-105">
+            <Play className="h-5 w-5 fill-current" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-black text-white sm:text-base">
+              جديد: تلاوات الشيخ هيثم الدخين
+            </span>
+            <span className="mt-0.5 block text-[13px] leading-6 text-slate-300">
+              المصحف المرتل كاملًا للاستماع والتنزيل، بلا إعلانات، على vid.apdf.app
+            </span>
+          </span>
+          <ArrowLeft className="h-5 w-5 shrink-0 text-emerald-400 transition-transform group-hover:-translate-x-1" />
+        </a>
+
         <div className="mx-auto max-w-2xl space-y-3 text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/20 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400">
             <Zap className="h-3.5 w-3.5" /> منصة أدوات PDF السريعة

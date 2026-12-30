@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -25,6 +26,9 @@ export const metadata: Metadata = {
   verification: {
     google: "XFc5Sj6H1B-cq88H5qoysOiUp9kxAkMvdrqZH7o4bbQ",
   },
+  other: {
+    "google-adsense-account": "ca-pub-8021537536219632",
+  },
 };
 
 export default async function RootLayout({
@@ -40,6 +44,12 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased w-full max-w-full overflow-x-hidden bg-[#070b12]`}
       >
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8021537536219632"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <SiteToolLinks />
         <ProcessingNotice />
         {children}
